@@ -1,0 +1,19 @@
+sequenceDiagram
+  autonumber
+  participant C as Vercel Cron
+  participant J as /api/cron/daily
+  participant DB as PostgreSQL
+  participant QS as QuestService
+  participant PS as ProgressionService
+  C->>J: GET with Bearer CRON_SECRET (daily 01:17 UTC)
+  alt secret wrong or missing
+    J-->>C: 401 Unauthorized
+  else secret correct
+    J->>DB: delete sessions idle past the limit
+    J->>QS: reassignOverdue() (FR-15)
+    QS->>DB: quests In Review over 7 days: new reviewer, notify both
+    J->>PS: evaluateStreaks() (FR-29)
+    PS->>DB: weekly streak per Student
+    J-->>C: 200 with counts
+  end
+  Note over QS,DB: Stale (FR-33) is not stored:<br/>the Quest Board computes it live from assignedAt

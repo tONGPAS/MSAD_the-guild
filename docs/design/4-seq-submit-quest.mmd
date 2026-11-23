@@ -1,0 +1,31 @@
+sequenceDiagram
+  autonumber
+  actor S as Student (submitter)
+  participant UI as New Quest page
+  participant QA as createQuest<br/>(server action)
+  participant GH as GitHub API
+  participant DB as PostgreSQL<br/>(transaction)
+  participant QS as QuestService
+  participant PS as ProgressionService
+  S->>UI: title, language, link or snippet, difficulty, brief, confirm not graded
+  UI->>QA: submit form
+  QA->>QA: requireUser(STUDENT), validate (FR-08, FR-10, FR-47)
+  alt link given
+    QA->>GH: fetchPrMeta(link)
+    GH-->>QA: title and size, or nothing on failure (FR-11)
+  end
+  QA->>DB: BEGIN
+  QA->>DB: insert quest (PENDING), status log, audit
+  QA->>QS: assignPending(quest)
+  QS->>DB: pickReviewer: advisory lock, eligible Students only, round-robin (FR-12, FR-13)
+  alt reviewer found
+    QS->>DB: transition PENDING to IN_REVIEW, set reviewer
+    QS->>DB: notify reviewer (FR-14)
+  else no eligible reviewer
+    QS-->>QA: stays PENDING on the Quest Board
+  end
+  QA->>PS: awardXp SUBMIT_QUEST if under 3 today (BRL-05)
+  PS->>DB: XP event, rank, badges, challenge progress
+  QA->>DB: COMMIT (all or nothing, NFR-08)
+  QA-->>UI: redirect to quest page
+  UI-->>S: reference number, reviewer summoned, XP gained

@@ -1,0 +1,27 @@
+sequenceDiagram
+  autonumber
+  actor R as Reviewer (Student)
+  participant UI as Review Form (SC-05)
+  participant RA as submitReview<br/>(server action)
+  participant DB as PostgreSQL<br/>(transaction)
+  participant PS as ProgressionService
+  participant CS as ChallengeService
+  actor S as Submitter
+  R->>UI: three scores, Issue and Praise comments
+  UI->>RA: submit review
+  RA->>RA: requireUser(STUDENT), checkReview (FR-20)
+  alt score or comment missing
+    RA-->>UI: list of missing items, nothing saved
+  else complete
+    RA->>DB: BEGIN, lock quest row
+    RA->>DB: check reviewer still assigned and status IN_REVIEW
+    RA->>DB: insert review and comments
+    RA->>DB: transition IN_REVIEW to COMPLETED (FR-21, FR-26)
+    RA->>PS: awardXp COMPLETE_REVIEW (FR-27)
+    PS->>CS: checkChallenges (goals, guild goals)
+    RA->>DB: notify submitter
+    RA->>CS: completeCodingEntry (pays submitter if quest answers a challenge)
+    RA->>DB: COMMIT
+    RA-->>UI: reward card (XP, rank, badges)
+    DB-->>S: notification: your quest was reviewed
+  end

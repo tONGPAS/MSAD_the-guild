@@ -1,0 +1,81 @@
+classDiagram
+  direction TB
+  class AuthModule {
+    <<module>>
+    +signIn(form)
+    +register(form)
+    +acceptConsent()
+    +createInvite(form)
+    +setAccountActive(userId, active)
+    +requireUser(role)
+  }
+  class QuestService {
+    <<module>>
+    +createQuest(form)
+    +pickReviewer(submitterId)
+    +assignPending(quest)
+    +transition(questId, from, to)
+    +reassignOverdue()
+    +claimQuest(questId)
+    +questBoard()
+  }
+  class ReviewModule {
+    <<module>>
+    +submitReview(questId, form)
+    +checkReview(raw)
+    +replyToIssue(commentId, form)
+    +rateReview(reviewId, helpful)
+    +giveCoin(reviewId, commentId)
+    +resolveQuest(questId)
+  }
+  class MentorModule {
+    <<module>>
+    +requestMentor(questId, form)
+    +pickUpRequest(requestId)
+    +submitMentorReview(requestId, form)
+  }
+  class ProgressionService {
+    <<module>>
+    +awardXp(userId, action, refId, amount)
+    +checkBadges(userId)
+    +evaluateStreaks()
+    +titleStats(userIds)
+    +guildGrowth()
+  }
+  class ChallengeService {
+    <<module>>
+    +createChallenge(form)
+    +endChallenge(id)
+    +checkChallenges(userId)
+    +completeCodingEntry(questId)
+    +submitChallengeReview(id, form)
+  }
+  class DashboardService {
+    <<module>>
+    +medianTurnaround(range)
+    +reviewsPerStudent(range)
+    +questsPerWeek(range)
+    +exportRows(range)
+  }
+  class NotificationService {
+    <<module>>
+    +notify(userId, message, questId)
+    +unreadCount(userId)
+  }
+  class TutorialModule {
+    <<module>>
+    +finishTour()
+    +submitTraining(level, form)
+  }
+  QuestService ..> NotificationService : notifies reviewer
+  QuestService ..> ProgressionService : submit XP
+  QuestService ..> ChallengeService : coding answer
+  ReviewModule ..> QuestService : transition
+  ReviewModule ..> ProgressionService : review, coin XP
+  ReviewModule ..> ChallengeService : completeCodingEntry
+  MentorModule ..> QuestService : transition
+  ProgressionService ..> ChallengeService : checkChallenges
+  ChallengeService ..> ProgressionService : reward XP
+  TutorialModule ..> ReviewModule : same rubric check
+  QuestService ..> AuthModule : requireUser
+  ReviewModule ..> AuthModule : requireUser

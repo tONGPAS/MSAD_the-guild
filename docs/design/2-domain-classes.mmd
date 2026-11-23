@@ -1,0 +1,90 @@
+classDiagram
+  direction LR
+  class User {
+    +UUID id
+    +String name
+    +String email
+    +Role role
+    +Status status
+    +int xpTotal
+    +Rank rank
+    +int streak
+    +Date tourDoneAt
+    +JSON trainingProgress
+  }
+  class Invitation {
+    +String code
+    +String email
+    +Role role
+    +Date expiresAt
+    +Date usedAt
+  }
+  class Quest {
+    +UUID id
+    +int refNo
+    +String title
+    +String link
+    +String snippet
+    +Language language
+    +String context
+    +String notes
+    +Difficulty difficulty
+    +QuestStatus status
+    +Date assignedAt
+  }
+  class Review {
+    +int readability
+    +int correctness
+    +int structure
+    +bool helpful
+    +bool isMentor
+    +UUID coinCommentId
+  }
+  class Comment {
+    +CommentKind kind
+    +String body
+  }
+  class MentorRequest {
+    +String reason
+    +RequestStatus status
+  }
+  class Challenge {
+    +ChallengeKind kind
+    +Scope scope
+    +Metric metric
+    +int target
+    +int xpReward
+    +Date startsAt
+    +Date endsAt
+  }
+  class ChallengeEntry {
+    +JSON review
+    +int words
+    +Date completedAt
+  }
+  class XpEvent {
+    +String action
+    +int points
+    +UUID refId
+  }
+  class QuestStatus {
+    <<enumeration>>
+    PENDING
+    IN_REVIEW
+    COMPLETED
+    RESOLVED
+  }
+  User "1" --> "0..*" Quest : submits
+  User "1" --> "0..*" Quest : reviews
+  User "1" --> "0..*" Invitation : issues
+  Quest "1" *-- "0..*" Review : receives
+  Review "1" *-- "1..*" Comment : contains
+  Comment "0..1" --> "0..*" Comment : replies
+  Quest "1" --> "0..*" MentorRequest : escalated by
+  User "1" --> "0..*" MentorRequest : handles
+  User "1" *-- "0..*" XpEvent : earns
+  User "1" --> "0..*" Challenge : creates
+  Challenge "1" *-- "0..*" ChallengeEntry : collects
+  User "1" --> "0..*" ChallengeEntry : enters
+  Quest "0..1" <-- "0..*" ChallengeEntry : answer
+  Quest ..> QuestStatus

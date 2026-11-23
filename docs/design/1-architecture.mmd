@@ -1,0 +1,32 @@
+flowchart LR
+  subgraph Client["Client devices (CON-06)"]
+    B["Web browser<br/>phone or laptop, 360 px and up"]
+  end
+  subgraph Vercel["Vercel hosting, Singapore region (sin1)"]
+    P["proxy.ts<br/>session-cookie gate"]
+    subgraph Next["Next.js 16 App Router"]
+      UI["Pages<br/>(React Server Components)"]
+      SA["Server Actions<br/>form submissions"]
+      RH["Route handlers<br/>/api/cron/daily, /api/faculty/export"]
+    end
+    subgraph Domain["Domain modules (src/modules)"]
+      M2["quests"]
+      MX["auth, reviews, mentor,<br/>progression, challenges,<br/>dashboard, notifications, tutorial"]
+    end
+    ORM["Drizzle ORM<br/>transactions, migrations"]
+    CRON["Vercel Cron<br/>daily 01:17 UTC"]
+  end
+  subgraph Supabase["Supabase, Singapore region"]
+    DB[("PostgreSQL 17<br/>role guild_app, RLS on")]
+    ST[("Storage<br/>quest attachments")]
+  end
+  GH["GitHub public API<br/>pull request title and size"]
+  B -- "HTTPS" --> P --> UI
+  UI --> SA
+  UI --> Domain
+  SA --> Domain
+  RH --> Domain
+  CRON -- "Bearer CRON_SECRET" --> RH
+  Domain --> ORM --> DB
+  M2 -- "signed upload / URL" --> ST
+  M2 -- "fetchPrMeta, 4 s timeout" --> GH
