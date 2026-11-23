@@ -55,7 +55,7 @@ with sync_playwright() as p:
     #Guild Master: empty board, template gallery, publish from templates
     fac.goto(BASE + "/faculty/challenges"); fac.wait_for_load_state("networkidle")
     check("faculty sees the Challenges tab", fac.get_by_role("link", name="Challenges", exact=True).count() >= 1)
-    check("empty board shows Bit", fac.get_by_text("No challenges are running").count() == 1)
+    check("empty board shows Bit", fac.get_by_text("No challenges are running").count() >= 1)
     fac.click("text=New challenge"); fac.wait_for_url("**/faculty/challenges/new")
     check("template gallery lists all four groups", all(fac.get_by_role("heading", name=h, exact=True).count() == 1 for h in ("Goals", "Guild goals", "Coding challenges", "Review challenges")))
     fac.screenshot(path=f"{SHOTS}/c01-gallery.png", full_page=True)

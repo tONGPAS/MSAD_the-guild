@@ -40,7 +40,7 @@ export function RankSeal({ xp, size = 40 }: { xp: number; size?: number }) {
     <span className="inline-flex items-center gap-2" title={p.next ? `${p.toNext} XP to ${p.next}` : "Highest rank"}>
       <RankEmblem xp={xp} size={size} />
       <span className="leading-tight">
-        <span className="block text-sm font-bold">{p.label}</span>
+        <span className="glint block font-display text-sm font-bold">{p.label}</span>
         <span className="font-pixel block text-xs opacity-90">{xp} XP</span>
       </span>
     </span>

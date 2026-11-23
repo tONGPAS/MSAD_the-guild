@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { rankProgress } from "@/lib/rules";
 import { Crest } from "./crest";
 import { RankEmblem } from "./rank-seal";
@@ -22,18 +23,25 @@ export function RewardBurst({ title, message, xpGained, xpAfter, badges = [], su
 
   return (
     <section role="status" className="panel anim-pop relative overflow-hidden border-gold border-b-gold-deep">
-      <div className="flex flex-wrap items-center gap-4 p-5" style={{ backgroundImage: "radial-gradient(circle at 100% 0%, var(--gold-soft), transparent 60%)" }}>
+      {rankedUp && <span aria-hidden className="gold-flash" />}
+      <div className="relative flex flex-wrap items-center gap-4 p-5" style={{ backgroundImage: "radial-gradient(circle at 100% 0%, var(--gold-soft), transparent 60%)" }}>
         <div className="relative">
           <RankEmblem xp={xpAfter} size={rankedUp ? 64 : 52} />
           {xpGained > 0 && (
-            <span className="font-pixel anim-float pointer-events-none absolute -top-2 left-1/2 -translate-x-1/2 text-2xl whitespace-nowrap text-gold motion-reduce:hidden">
+            <span aria-hidden className="xp-number anim-xp pointer-events-none absolute -top-3 -left-1 text-2xl whitespace-nowrap motion-reduce:hidden">
               +{xpGained} XP
             </span>
           )}
           {rankedUp && <Sparkles />}
         </div>
         <div className="min-w-56 flex-1">
-          <p className="font-display text-2xl font-extrabold leading-tight">{rankedUp ? `Rank up: ${after.label}!` : title}</p>
+          {rankedUp ? (
+            <p className="font-display text-2xl font-extrabold leading-tight text-gold-deep">
+              <LetterDrop text={`Rank up: ${after.label}!`} />
+            </p>
+          ) : (
+            <p className="font-display text-2xl font-extrabold leading-tight">{title}</p>
+          )}
           {rankedUp && <p className="text-muted">{title}</p>}
           {message && <p className="mt-0.5">{message}</p>}
           <div className="mt-3 flex items-center gap-3">
@@ -64,6 +72,26 @@ export function RewardBurst({ title, message, xpGained, xpAfter, badges = [], su
         </div>
       )}
     </section>
+  );
+}
+
+//Letters fall into place one by one, like a level-up banner. Words stay whole so a line never breaks mid-word.
+//The whole phrase is one label for screen readers.
+function LetterDrop({ text }: { text: string }) {
+  let n = 0;
+  return (
+    <span aria-label={text} role="img" className="inline">
+      {text.split(" ").map((word, w) => (
+        <Fragment key={w}>
+          {w > 0 && " "}
+          <span aria-hidden className="letter-drop inline-block whitespace-nowrap">
+            {[...word].map((ch, i) => (
+              <span key={i} style={{ animationDelay: `${200 + n++ * 45}ms` }}>{ch}</span>
+            ))}
+          </span>
+        </Fragment>
+      ))}
+    </span>
   );
 }
 

@@ -36,7 +36,7 @@ export function QuestRows({ rows, empty, href = (r) => `/quests/${r.refNo}` }: {
                 <span className="block truncate font-bold group-hover:underline">{r.title}</span>
                 <span className="flex flex-wrap gap-x-3 text-sm text-muted">
                   <span className="font-mono">{formatRef(r.refNo)}</span>
-                  <span className={`font-bold ${rar.text}`}>{rar.rarity}</span>
+                  <span className={`font-bold ${rar.text} ${rar.rarity === "Epic" ? "glint" : ""}`}>{rar.rarity}</span>
                   {r.submitter && <span>{r.submitter}</span>}
                   <span>{ago(r.createdAt)}</span>
                 </span>

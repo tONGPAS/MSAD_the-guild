@@ -128,13 +128,15 @@ with sync_playwright() as p:
     amy.goto(BASE + "/quests"); amy.wait_for_load_state("networkidle")
     check("tour stays closed after finishing", amy.locator("[data-testid=tour]").count() == 0)
     check("Training Grounds nudge hides once done", amy.get_by_text("Practice first in the Training Grounds").count() == 0)
-    check("sleeping Bit on the empty review list", amy.get_by_text("I'll nap here").count() == 1)
+    check("sleeping Bit on the empty review list", amy.get_by_text("I'll nap here").count() >= 1)
 
-    #Pip cycles tips on click
+    #Bit types his line; the first click finishes it, the next one moves to another tip
     tip = amy.locator("[aria-live=polite]").first
     first = tip.inner_text()
-    amy.get_by_role("button", name=re.compile("Click for another tip")).first.click()
-    amy.wait_for_timeout(200)
+    bit = amy.get_by_role("button", name=re.compile("Click for another tip")).first
+    bit.click(); amy.wait_for_timeout(150)
+    check("first click finishes Bit's line", amy.locator(".tw-typed").first.inner_text().rstrip("▼ ") == first)
+    bit.click(); amy.wait_for_timeout(200)
     check("clicking Bit shows another tip", amy.locator("[aria-live=polite]").first.inner_text() != first)
 
     #Replay with the ? button

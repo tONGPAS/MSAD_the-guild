@@ -16,7 +16,7 @@ export function AdventurerCard(p: { id: string; name: string; xp: number; streak
           <p className="font-display text-2xl font-extrabold leading-tight">{p.name.split(" ")[0]}</p>
           <div className="mt-2 flex items-center gap-2">
             <RankEmblem xp={p.xp} size={26} />
-            <span className="font-bold">{prog.label}</span>
+            <span className="glint font-display font-bold text-gold-deep">{prog.label}</span>
             <span className="font-pixel ml-auto text-sm text-gold">{p.xp} XP</span>
           </div>
           <XpBar xp={p.xp} tall className="mt-1" />

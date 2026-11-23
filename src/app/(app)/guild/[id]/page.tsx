@@ -88,7 +88,7 @@ export default async function ProfilePage({ params }: PageProps<"/guild/[id]">) 
             const got = n >= t.need;
             return (
               <li key={t.code} className={`rounded-xl border-2 p-3 ${got ? "border-epic border-b-4 bg-epic-soft" : "border-dashed border-line text-muted"}`}>
-                <p className={`font-bold leading-tight ${got ? "text-epic" : ""}`}>{t.label}</p>
+                <p className={`font-display font-bold leading-tight ${got ? "glint text-epic" : ""}`}>{t.label}</p>
                 <p className="text-xs">{t.how}</p>
                 <p className="font-pixel mt-1 text-base">{Math.min(n, t.need)}/{t.need}</p>
               </li>

@@ -51,7 +51,7 @@ export default async function GuildHallPage() {
                 <span className="min-w-0 flex-1">
                   <span className="block truncate font-bold">{m.name}{m.id === me.id && " (you)"}</span>
                   {earnedTitles(stats.get(m.id)).length > 0 && (
-                    <span className="block truncate text-sm font-bold text-epic">{earnedTitles(stats.get(m.id)).map((t) => t.label).join(" · ")}</span>
+                    <span className="glint block truncate font-display text-sm font-bold text-epic">{earnedTitles(stats.get(m.id)).map((t) => t.label).join(" · ")}</span>
                   )}
                   <span className="mt-0.5 flex items-center gap-1.5 text-sm">
                     <RankEmblem xp={m.xpTotal} size={16} />

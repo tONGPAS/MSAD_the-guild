@@ -100,7 +100,7 @@
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
   --font-sans: "Atkinson Hyperlegible", system-ui, sans-serif;
-  --font-display: "Bricolage Grotesque Variable", "Atkinson Hyperlegible", system-ui, sans-serif;
+  --font-display: "Cinzel Variable", "Cinzel", Georgia, serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
   --font-pixel: "VT323", "JetBrains Mono Variable", monospace;
 }
@@ -115,10 +115,11 @@ body {
   line-height: 1.55;
 }
 
+/*Cinzel is capitals only, so it gets a little air between letters instead of the usual tightening*/
 h1, h2, h3 {
   font-family: var(--font-display);
   line-height: 1.15;
-  letter-spacing: -0.01em;
+  letter-spacing: 0.015em;
 }
 
 /*NFR-07: always-visible keyboard focus*/
@@ -135,7 +136,7 @@ h1, h2, h3 {
 /*Tailwind v4: @utility (not @layer) so these can be composed with @apply.
   Game feel comes from a thick bottom edge that a button "presses" into when clicked.*/
 @utility btn {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] border-b-4 px-4 font-bold transition-[transform,border-width,filter] duration-75 active:translate-y-0.5 active:border-b-2 disabled:cursor-not-allowed disabled:opacity-60;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] border-b-4 px-4 font-display font-bold tracking-[0.02em] transition-[transform,border-width,filter] duration-75 active:translate-y-0.5 active:border-b-2 disabled:cursor-not-allowed disabled:opacity-60;
 }
 @utility btn-primary {
   @apply btn border-brand-deep bg-brand text-brand-ink hover:brightness-110;
@@ -273,4 +274,63 @@ code, pre, .font-mono {
 .code-editor .line::before { counter-increment: line; content: counter(line); display: inline-block; width: 3rem; padding-right: 1rem; margin-right: 0.75rem; text-align: right; color: var(--muted); opacity: 0.7; border-right: 2px solid var(--line); user-select: none; }
 @media (prefers-color-scheme: dark) {
   .code-editor .shiki, .code-editor .shiki span { color: var(--shiki-dark) !important; }
+}
+
+/*RPG text effects. Each one ends on plain readable text, and reduced motion skips straight to it.*/
+@keyframes xp-pop {
+  0% { transform: translateY(4px) scale(0.4); opacity: 0; }
+  14% { transform: translateY(-6px) scale(1.35); opacity: 1; }
+  24% { transform: translateY(-4px) scale(1); }
+  75% { opacity: 1; }
+  100% { transform: translateY(-46px) scale(1); opacity: 0; }
+}
+@keyframes letter-drop {
+  0% { transform: translateY(-0.9em) scale(1.4); opacity: 0; }
+  60% { transform: translateY(0.08em) scale(0.96); opacity: 1; }
+  100% { transform: none; opacity: 1; }
+}
+@keyframes gold-flash {
+  0% { opacity: 0; }
+  12% { opacity: 0.85; }
+  100% { opacity: 0; }
+}
+@keyframes glint {
+  0%, 72% { background-position: 160% 0; }
+  100% { background-position: -60% 0; }
+}
+@keyframes caret-blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+
+/*Damage-number style XP: thick dark outline so it reads on any background*/
+.xp-number {
+  font-family: var(--font-display);
+  font-weight: 900;
+  color: var(--gold-bright);
+  -webkit-text-stroke: 1px var(--gold-deep);
+  text-shadow: 0 2px 0 var(--gold-deep), 0 0 10px rgb(255 200 60 / 0.55);
+  letter-spacing: 0.02em;
+}
+.caret { display: inline-block; margin-left: 0.25em; font-size: 0.75em; color: var(--brand); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .anim-xp { transform-origin: 30% 100%; animation: xp-pop 1.9s cubic-bezier(0.2, 0.8, 0.3, 1) 250ms both; }
+  .letter-drop > span { display: inline-block; animation: letter-drop 480ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both; }
+  .gold-flash { pointer-events: none; position: absolute; inset: 0; background: radial-gradient(circle at 20% 40%, rgb(255 226 140 / 0.9), transparent 65%); animation: gold-flash 1.1s ease-out 150ms both; }
+  .caret { animation: caret-blink 0.9s steps(1) infinite; }
+  .glint {
+    background-image: linear-gradient(110deg, currentColor 42%, color-mix(in srgb, currentColor 30%, #fff8dc) 50%, currentColor 58%);
+    background-size: 250% 100%;
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    animation: glint 5s ease-in-out infinite;
+  }
+}
+/*Typewriter: the full line sits underneath (invisible) so the bubble never changes size while typing.
+  Under reduced motion the typed copy is hidden and the full line shows at once.*/
+.tw { display: grid; }
+.tw > * { grid-area: 1 / 1; }
+.tw-full { visibility: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .tw-full { visibility: visible; }
+  .tw-typed { display: none; }
 }
