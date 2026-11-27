@@ -8,7 +8,7 @@ export function SignInForm() {
   const [state, action] = useActionState<FormState, FormData>(signIn, {});
   return (
     <form action={action} className="panel space-y-4 p-6">
-      {state.error && <p role="alert" className="rounded-md bg-danger-soft p-3 text-danger">{state.error}</p>}
+      {state.error && <p role="alert" className="rounded-xl bg-danger-soft p-3 text-danger">{state.error}</p>}
       <div>
         <label htmlFor="email" className="field-label">E-mail address</label>
         <input id="email" name="email" type="email" autoComplete="email" required defaultValue={state.fields?.email} className="field" />

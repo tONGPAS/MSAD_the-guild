@@ -19,7 +19,7 @@ export default async function MentorRequestsPage({ searchParams }: PageProps<"/f
   return (
     <div className="space-y-10">
       {sp.taken && (
-        <p role="status" className="rounded-md bg-warn-soft p-4 text-warn">Another faculty member picked that request up first. It is no longer in your list.</p>
+        <p role="status" className="rounded-xl bg-warn-soft p-4 text-warn">Another faculty member picked that request up first. It is no longer in your list.</p>
       )}
 
       {mine.length > 0 && (

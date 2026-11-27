@@ -8,7 +8,7 @@ import { checkChallenges } from "@/modules/challenges/service";
 
 //FR-27, FR-28: one XP event per (user, action, thing) so retries never double-pay
 export async function awardXp(tx: DB, userId: string, action: XpAction, refId: string, amount?: number) {
-  const points = amount ?? (action === "CHALLENGE" ? 0 : XP[action]);
+  const points = amount ?? (action === "CHALLENGE" || action === "COMMENDATION" ? 0 : XP[action]);
   if (points <= 0) return;
   const inserted = await tx
     .insert(xpEvents)
@@ -27,7 +27,7 @@ export async function awardXp(tx: DB, userId: string, action: XpAction, refId: s
   //Every XP-paying event (quest, review, helpful rating, rank-up) can also complete a badge
   await checkBadges(tx, userId);
   //A challenge reward never triggers another challenge check, so payouts cannot chain
-  if (action !== "CHALLENGE") await checkChallenges(tx, userId);
+  if (action !== "CHALLENGE" && action !== "COMMENDATION") await checkChallenges(tx, userId);
 }
 
 //How many of today's (Manila time) quest submissions already paid XP

@@ -5,7 +5,9 @@ import { and, asc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { challengeEntries, quests, users } from "@/db/schema";
 import { requireUser } from "@/modules/auth/session";
-import { challengeViews, metricByUser } from "@/modules/challenges/service";
+import { bossState, challengeViews, metricByUser } from "@/modules/challenges/service";
+import { BossHp, BossSprite } from "@/components/boss";
+import { bossHits } from "@/db/schema";
 import { endChallenge } from "@/modules/challenges/actions";
 import { KIND_LABEL, METRICS } from "@/modules/challenges/templates";
 import { formatRef } from "@/lib/rules";
@@ -39,12 +41,16 @@ export default async function FacultyChallenge({ params, searchParams }: PagePro
   const byUser = new Map(entries.map((e) => [e.userId, e]));
   const counts = c.kind === "GOAL" && c.metric ? await metricByUser(db, c.metric, c.startsAt, c.endsAt) : new Map<string, number>();
   const name = new Map(students.map((s) => [s.id, s.name]));
+  const boss = c.kind === "BOSS" ? await bossState(c, null) : null;
+  const strikes = boss
+    ? await db.select({ userId: bossHits.userId, line: bossHits.line, body: bossHits.body, bug: bossHits.bug, at: bossHits.createdAt }).from(bossHits).where(eq(bossHits.challengeId, c.id)).orderBy(bossHits.createdAt)
+    : [];
 
   return (
     <div className="space-y-6">
       <div>
         <Link href="/faculty/challenges" className="text-sm text-muted underline">Challenges</Link>
-        <p className="font-pixel mt-2 text-sm text-muted">{(c.scope === "GUILD" ? "Guild goal" : KIND_LABEL[c.kind]).toUpperCase()} · {c.state === "active" ? timeLeft(c.msLeft).toUpperCase() : "ENDED"} · +{c.xpReward} XP</p>
+        <p className="font-pixel mt-2 text-sm text-muted">{(c.scope === "GUILD" && c.kind === "GOAL" ? "Guild goal" : KIND_LABEL[c.kind]).toUpperCase()} · {c.state === "active" ? timeLeft(c.msLeft).toUpperCase() : "ENDED"} · +{c.xpReward} XP</p>
         <h1 className="text-3xl font-bold">{c.title}</h1>
         <p className="mt-1 max-w-2xl">{c.description}</p>
       </div>
@@ -83,6 +89,52 @@ export default async function FacultyChallenge({ params, searchParams }: PagePro
             </tbody>
           </table>
         </section>
+      )}
+
+      {boss && c.code && (
+        <>
+          <section className="panel flex flex-wrap items-center gap-5 p-4">
+            <BossSprite size={96} mood={boss.defeated ? "defeated" : "idle"} hp={boss.total ? (boss.total - boss.found.length) / boss.total : 1} />
+            <div className="min-w-56 flex-1"><BossHp total={boss.total} found={boss.found.length} /></div>
+          </section>
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
+            <div className="min-w-0 space-y-4">
+              <QuestBrief context={c.context} notes={null} by="you" />
+              <CodeView link={null} prTitle={null} prSize={null} snippet={c.code} image={null} language={c.language} />
+            </div>
+            <section aria-labelledby="bugs-h" className="panel h-fit p-4">
+              <h2 id="bugs-h" className="mb-2 font-bold">Planted bugs</h2>
+              <ul className="space-y-3">
+                {(c.bugs ?? []).map((b, i) => {
+                  const f = boss.found.find((x) => x.bug === i);
+                  return (
+                    <li key={i} className={`min-w-0 border-l-4 pl-3 ${f ? "border-gold" : "border-line"}`}>
+                      <p className="text-sm font-bold">Line {b.lines.join(", ")}: {b.label}</p>
+                      <p className="text-sm text-muted">{f ? `Found by ${f.name}: “${f.body}”` : "Not found yet"}</p>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          </div>
+          <section aria-labelledby="strikes-h">
+            <h2 id="strikes-h" className="mb-3 text-xl font-bold">Strikes ({strikes.length})</h2>
+            {strikes.length === 0 ? <p className="panel p-4 text-muted">No strikes yet.</p> : (
+              <ol className="panel divide-y divide-line">
+                {strikes.map((st, i) => (
+                  <li key={i} className="flex flex-wrap items-start gap-3 px-4 py-2">
+                    <Crest id={st.userId} name={name.get(st.userId) ?? "?"} size={26} />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-sm"><span className="font-bold">{name.get(st.userId) ?? "Former member"}</span> · line {st.line}</p>
+                      <p className="break-words text-sm text-muted">{st.body}</p>
+                    </div>
+                    <span className={`rounded-full px-2.5 py-0.5 text-sm font-bold ${st.bug !== null ? "bg-gold-soft text-gold" : "bg-sunken text-muted"}`}>{st.bug !== null ? "Hit" : "Miss"}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
+          </section>
+        </>
       )}
 
       {c.kind === "CODING" && (

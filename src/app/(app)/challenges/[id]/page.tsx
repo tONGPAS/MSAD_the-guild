@@ -5,9 +5,11 @@ import { and, eq, isNotNull } from "drizzle-orm";
 import { db } from "@/db";
 import { challengeEntries, quests, users } from "@/db/schema";
 import { requireUser } from "@/modules/auth/session";
-import { challengeViews } from "@/modules/challenges/service";
+import { bossState, challengeViews } from "@/modules/challenges/service";
 import { submitChallengeReview } from "@/modules/challenges/actions";
-import { KIND_LABEL, METRICS } from "@/modules/challenges/templates";
+import { BOSS, KIND_LABEL, METRICS } from "@/modules/challenges/templates";
+import { BossHp, BossSprite } from "@/components/boss";
+import { StrikeForm } from "@/components/strike-form";
 import { formatRef } from "@/lib/rules";
 import { CodeView } from "@/components/code-view";
 import { QuestBrief } from "@/components/quest-brief";
@@ -25,8 +27,10 @@ export default async function ChallengePage({ params, searchParams }: PageProps<
   const c = (await challengeViews(user.id, { includeEnded: true })).find((x) => x.id === id);
   if (!c || c.state === "upcoming") notFound();
   const sp = await searchParams;
-  const done = !!c.entry?.completedAt || (c.scope === "GUILD" && !!c.rewardedAt && c.mine > 0);
+  const done = !!c.entry?.completedAt || (c.scope === "GUILD" && c.kind === "GOAL" && !!c.rewardedAt && c.mine > 0);
   const active = c.state === "active";
+  const boss = c.kind === "BOSS" ? await bossState(c, user.id) : null;
+  const strike = typeof sp.strike === "string" ? sp.strike : null;
 
   //Review challenges: after you submit (or once it ends) you can read how classmates reviewed the same code
   const showOthers = c.kind === "REVIEW" && (!!c.entry || !active);
@@ -46,12 +50,69 @@ export default async function ChallengePage({ params, searchParams }: PageProps<
     <div className="space-y-6">
       <div>
         <Link href="/challenges" className="text-sm text-muted underline">Challenges</Link>
-        <p className="font-pixel mt-2 text-sm text-muted">{(c.scope === "GUILD" ? "Guild goal" : KIND_LABEL[c.kind]).toUpperCase()} · {active ? timeLeft(c.msLeft).toUpperCase() : "ENDED"} · +{c.xpReward} XP</p>
+        <p className="font-pixel mt-2 text-sm text-muted">{(c.scope === "GUILD" && c.kind === "GOAL" ? "Guild goal" : KIND_LABEL[c.kind]).toUpperCase()} · {active ? timeLeft(c.msLeft).toUpperCase() : "ENDED"} · +{c.xpReward} XP</p>
         <h1 className="text-3xl font-bold">{c.title}</h1>
         <p className="mt-1 max-w-2xl">{c.description}</p>
       </div>
 
-      {(done || sp.done) && (
+      {boss && c.code && (
+        <>
+          {strike && (
+            <p role="status" className={`panel anim-pop p-4 font-bold ${strike === "miss" ? "border-warn/50 text-warn" : strike === "dup" ? "text-muted" : "border-gold text-gold"}`}>
+              {strike === "hit" && <>Critical hit! You found a planted bug and took a chunk of the boss&apos;s HP.</>}
+              {strike === "win" && <>Final blow! The boss is defeated. Loot goes to everyone who landed a hit.</>}
+              {strike === "miss" && <>Miss! There&apos;s no planted bug on that line. Look again.</>}
+              {strike === "dup" && <>Too late! {typeof sp.by === "string" ? sp.by : "A classmate"} already found the bug on that line. Hunt for another.</>}
+            </p>
+          )}
+          <section className="panel flex flex-wrap items-center gap-5 p-4" style={boss.defeated ? { backgroundImage: "radial-gradient(circle at 10% 50%, var(--gold-soft), transparent 60%)" } : undefined}>
+            <BossSprite size={112} mood={boss.defeated ? "defeated" : strike === "hit" ? "hit" : "idle"} hp={boss.total ? (boss.total - boss.found.length) / boss.total : 1} />
+            <div className="min-w-56 flex-1 space-y-2">
+              <BossHp total={boss.total} found={boss.found.length} />
+              <p className="text-sm text-muted">
+                {boss.defeated
+                  ? boss.myHits > 0 ? `Victory! You landed ${boss.myHits} hit${boss.myHits === 1 ? "" : "s"} and earned the loot.` : "The Guild won this one. Land a hit on the next boss to share the loot."
+                  : `Your hits: ${boss.myHits} · Misses left: ${Math.max(0, BOSS.missesAllowed - boss.myMisses)} · Everyone who lands a hit gets +${c.xpReward} XP when the boss falls.`}
+              </p>
+            </div>
+          </section>
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
+            <div className="min-w-0 space-y-4">
+              <QuestBrief context={c.context} notes={null} by="the Guild Master" />
+              <CodeView link={null} prTitle={null} prSize={null} snippet={c.code} image={null} language={c.language} />
+            </div>
+            <div className="space-y-4">
+              {active && !boss.defeated && boss.myMisses < BOSS.missesAllowed ? (
+                <StrikeForm id={c.id} lines={c.code.split("\n").length} missesLeft={BOSS.missesAllowed - boss.myMisses} />
+              ) : (
+                <p className="panel p-4 text-muted">
+                  {boss.defeated ? "This boss is defeated." : !active ? "The battle is over. The boss escaped with its last bugs." : "You've used all your misses. Cheer your classmates on!"}
+                </p>
+              )}
+              <section aria-labelledby="found-h" className="panel p-4">
+                <h2 id="found-h" className="mb-2 font-bold">Bugs found ({boss.found.length}/{boss.total})</h2>
+                <ul className="space-y-3">
+                  {boss.found.map((f) => (
+                    <li key={f.bug} className="min-w-0 border-l-4 border-gold pl-3">
+                      <p className="text-sm font-bold">{f.label}</p>
+                      <p className="text-sm text-muted">Line {f.line} · found by {f.userId === user.id ? "you" : f.name}</p>
+                    </li>
+                  ))}
+                  {!active && !boss.defeated
+                    ? (c.bugs ?? []).filter((_, i) => !boss.found.some((f) => f.bug === i)).map((b, i) => (
+                        <li key={`left-${i}`} className="min-w-0 border-l-4 border-danger/50 pl-3"><p className="text-sm font-bold">{b.label}</p><p className="text-sm text-muted">Line {b.lines.join(", ")} · nobody found it</p></li>
+                      ))
+                    : Array.from({ length: boss.total - boss.found.length }, (_, i) => (
+                        <li key={`hidden-${i}`} className="border-l-4 border-line pl-3 text-sm text-muted">A hidden bug, still out there</li>
+                      ))}
+                </ul>
+              </section>
+            </div>
+          </div>
+        </>
+      )}
+
+      {(done || sp.done) && c.kind !== "BOSS" && (
         <section role="status" className="panel anim-pop flex items-center gap-4 border-gold p-4" style={{ backgroundImage: "radial-gradient(circle at 0% 0%, var(--gold-soft), transparent 60%)" }}>
           <Bit pose="cheer" size={72} />
           <div>

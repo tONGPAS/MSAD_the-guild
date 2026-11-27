@@ -1,7 +1,8 @@
 import "server-only";
 import { and, eq, gt, isNull, lte, sql } from "drizzle-orm";
 import { db, type DB } from "@/db";
-import { challengeEntries, challenges, quests } from "@/db/schema";
+import { bossHits, challengeEntries, challenges, quests, users } from "@/db/schema";
+import { audit } from "@/lib/audit";
 import { notify } from "@/modules/notifications/service";
 import { awardXp } from "@/modules/progression/service";
 import type { Metric } from "./templates";
@@ -42,7 +43,7 @@ const activeGoals = (tx: DB, now: Date) =>
   tx.select().from(challenges).where(and(eq(challenges.kind, "GOAL"), lte(challenges.startsAt, now), gt(challenges.endsAt, now)));
 
 //Marks a challenge done for one student and pays them once. Returns true if this call did it.
-async function complete(tx: DB, ch: Challenge, userId: string) {
+export async function complete(tx: DB, ch: Challenge, userId: string) {
   const done = await tx
     .insert(challengeEntries)
     .values({ challengeId: ch.id, userId, completedAt: new Date() })
@@ -102,6 +103,9 @@ export type ChallengeView = Challenge & {
   entry: { completedAt: Date | null; questId: string | null } | null;
   entries: number;
   msLeft: number;
+  //Boss battles only: planted bugs and how many the Guild has found
+  bossTotal: number;
+  bossFound: number;
 };
 
 //Everything the challenge screens need for one viewer
@@ -111,6 +115,8 @@ export async function challengeViews(userId: string | null, opts: { includeEnded
   const mine = userId ? await db.select().from(challengeEntries).where(eq(challengeEntries.userId, userId)) : [];
   const counts = await db.execute(sql`select challenge_id, count(*)::int as n from challenge_entries group by challenge_id`) as unknown as { challenge_id: string; n: number }[];
   const entryCount = new Map(counts.map((c) => [c.challenge_id, Number(c.n)]));
+  const hits = await db.execute(sql`select challenge_id, count(*)::int as n from boss_hits where bug is not null group by challenge_id`) as unknown as { challenge_id: string; n: number }[];
+  const hitCount = new Map(hits.map((h) => [h.challenge_id, Number(h.n)]));
   const out: ChallengeView[] = [];
   for (const ch of list) {
     const state = now < ch.startsAt ? "upcoming" : now >= ch.endsAt ? "ended" : "active";
@@ -123,7 +129,7 @@ export async function challengeViews(userId: string | null, opts: { includeEnded
       g = [...by.values()].reduce((a, b) => a + b, 0);
     }
     const e = mine.find((x) => x.challengeId === ch.id);
-    out.push({ ...ch, state, mine: m, guildTotal: g, entry: e ? { completedAt: e.completedAt, questId: e.questId } : null, entries: entryCount.get(ch.id) ?? 0, msLeft: ch.endsAt.getTime() - now.getTime() });
+    out.push({ ...ch, state, mine: m, guildTotal: g, entry: e ? { completedAt: e.completedAt, questId: e.questId } : null, entries: entryCount.get(ch.id) ?? 0, msLeft: ch.endsAt.getTime() - now.getTime(), bossTotal: ch.bugs?.length ?? 0, bossFound: hitCount.get(ch.id) ?? 0 });
   }
   return out;
 }
@@ -142,4 +148,48 @@ export async function canAnswerCoding(challengeId: string, userId: string, tx: D
   if (!ch || ch.kind !== "CODING" || !isActive(ch)) return null;
   const [e] = await tx.select({ id: challengeEntries.id }).from(challengeEntries).where(and(eq(challengeEntries.challengeId, challengeId), eq(challengeEntries.userId, userId)));
   return e ? null : ch;
+}
+
+//CR-03 Boss battles ---------------------------------------------------------
+
+export type BossState = {
+  total: number;
+  found: { bug: number; label: string; userId: string; name: string; body: string; line: number; at: Date }[];
+  myHits: number;
+  myMisses: number;
+  defeated: boolean;
+};
+
+export async function bossState(ch: Challenge, userId: string | null, tx: DB = db): Promise<BossState> {
+  const bugs = ch.bugs ?? [];
+  const hits = await tx
+    .select({ bug: bossHits.bug, userId: bossHits.userId, name: users.name, body: bossHits.body, line: bossHits.line, at: bossHits.createdAt })
+    .from(bossHits)
+    .innerJoin(users, eq(users.id, bossHits.userId))
+    .where(eq(bossHits.challengeId, ch.id))
+    .orderBy(bossHits.createdAt);
+  const found = hits
+    .filter((h) => h.bug !== null && bugs[h.bug])
+    .map((h) => ({ ...h, bug: h.bug!, label: bugs[h.bug!].label }));
+  const mine = userId ? hits.filter((h) => h.userId === userId) : [];
+  return {
+    total: bugs.length,
+    found,
+    myHits: mine.filter((h) => h.bug !== null).length,
+    myMisses: mine.filter((h) => h.bug === null).length,
+    defeated: bugs.length > 0 && found.length >= bugs.length,
+  };
+}
+
+//The last bug found ends the battle: every student who landed a hit gets the loot, once
+export async function defeatBoss(tx: DB, ch: Challenge) {
+  const claimed = await tx
+    .update(challenges)
+    .set({ rewardedAt: new Date() })
+    .where(and(eq(challenges.id, ch.id), isNull(challenges.rewardedAt)))
+    .returning({ id: challenges.id });
+  if (claimed.length === 0) return;
+  const heroes = await tx.selectDistinct({ userId: bossHits.userId }).from(bossHits).where(and(eq(bossHits.challengeId, ch.id), sql`${bossHits.bug} is not null`));
+  for (const h of heroes) await complete(tx, ch, h.userId);
+  await audit(tx, null, "BOSS_DEFEATED", ch.id);
 }

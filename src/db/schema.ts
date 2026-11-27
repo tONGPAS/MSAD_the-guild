@@ -26,6 +26,8 @@ export const difficultyEnum = pgEnum("difficulty", ["EASY", "MEDIUM", "HARD"]);
 export const languageEnum = pgEnum("code_language", ["c", "cpp"]);
 export const questStatusEnum = pgEnum("quest_status", ["PENDING", "IN_REVIEW", "COMPLETED", "RESOLVED"]);
 export const commentKindEnum = pgEnum("comment_kind", ["ISSUE", "PRAISE", "REPLY"]);
+//CR-03 Guild Master's Seal: faculty confirm a peer comment or correct a wrong one
+export const commentSealEnum = pgEnum("comment_seal", ["ENDORSED", "CORRECTED"]);
 export const mentorStatusEnum = pgEnum("mentor_status", ["PENDING", "IN_PROGRESS", "RESOLVED"]);
 export const rankEnum = pgEnum("rank", ["APPRENTICE", "JOURNEYMAN", "ADEPT", "EXPERT", "MASTER"]);
 
@@ -147,6 +149,10 @@ export const comments = pgTable(
     kind: commentKindEnum("kind").notNull(),
     body: varchar("body", { length: 2000 }).notNull(),
     parentId: uuid("parent_id").references((): AnyPgColumn => comments.id, { onDelete: "cascade" }),
+    seal: commentSealEnum("seal"),
+    sealNote: varchar("seal_note", { length: 1000 }),
+    sealedBy: uuid("sealed_by").references(() => users.id),
+    sealedAt: ts("sealed_at"),
     createdAt: ts("created_at").notNull().defaultNow(),
   },
   (t) => [index("comments_review_idx").on(t.reviewId)],
@@ -216,7 +222,8 @@ export const xpEvents = pgTable(
 
 //CR-02 Guild challenges. GOAL counts things students already do in a time window;
 //CODING is answered with a quest that a classmate reviews; REVIEW is code everyone reviews.
-export const challengeKindEnum = pgEnum("challenge_kind", ["GOAL", "CODING", "REVIEW"]);
+//BOSS (CR-03): planted bugs the whole Guild hunts down together; each one found takes a bite of its HP
+export const challengeKindEnum = pgEnum("challenge_kind", ["GOAL", "CODING", "REVIEW", "BOSS"]);
 export const challengeScopeEnum = pgEnum("challenge_scope", ["PERSONAL", "GUILD"]);
 export const challengeMetricEnum = pgEnum("challenge_metric", ["REVIEWS", "PRAISE", "DEEP_REVIEWS", "FAST_RESOLVES", "HELPFUL", "COINS"]);
 
@@ -241,6 +248,8 @@ export const challenges = pgTable(
     createdAt: ts("created_at").notNull().defaultNow(),
     //Guild goals pay every contributor once, when the shared target is reached
     rewardedAt: ts("rewarded_at"),
+    //Boss battles: the planted bugs, each with the line numbers that count as finding it
+    bugs: jsonb("bugs").$type<{ lines: number[]; label: string }[]>(),
   },
   (t) => [index("challenges_window_idx").on(t.endsAt, t.startsAt)],
 );
@@ -259,6 +268,39 @@ export const challengeEntries = pgTable(
     createdAt: ts("created_at").notNull().defaultNow(),
   },
   (t) => [uniqueIndex("challenge_entry_once_idx").on(t.challengeId, t.userId)],
+);
+
+//One strike at a boss. bug is the index of the planted bug it found, or null for a miss.
+//The partial unique index means only the first student to find each bug gets the hit.
+export const bossHits = pgTable(
+  "boss_hits",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    challengeId: uuid("challenge_id").notNull().references(() => challenges.id, { onDelete: "cascade" }),
+    userId: uuid("user_id").notNull().references(() => users.id),
+    line: smallint("line").notNull(),
+    body: varchar("body", { length: 500 }).notNull(),
+    bug: smallint("bug"),
+    createdAt: ts("created_at").notNull().defaultNow(),
+  },
+  (t) => [
+    index("boss_hits_challenge_idx").on(t.challengeId, t.userId),
+    uniqueIndex("boss_bug_once_idx").on(t.challengeId, t.bug).where(sql`bug is not null`),
+  ],
+);
+
+//CR-03: a Guild Master recognises a student with bonus XP and a reason everyone can read
+export const commendations = pgTable(
+  "commendations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id").notNull().references(() => users.id),
+    givenBy: uuid("given_by").notNull().references(() => users.id),
+    reason: varchar("reason", { length: 200 }).notNull(),
+    xp: smallint("xp").notNull(),
+    createdAt: ts("created_at").notNull().defaultNow(),
+  },
+  (t) => [index("commendations_user_idx").on(t.userId, t.createdAt)],
 );
 
 export const userBadges = pgTable(

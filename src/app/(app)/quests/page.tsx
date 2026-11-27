@@ -14,13 +14,15 @@ import { challengeViews } from "@/modules/challenges/service";
 import { guildGrowth } from "@/modules/progression/titles";
 import { ChallengeCard } from "@/components/challenge-card";
 import { GuildGrowth } from "@/components/guild-growth";
+import { recentCommendation } from "@/modules/commend/service";
+import { SealIcon } from "@/components/seal-view";
 
 export const metadata: Metadata = { title: "My quests" };
 
 //SC-04, FR-16, FR-17
 export default async function QuestsPage() {
   const user = await requireUser({ role: "STUDENT" });
-  const [mine, assigned, paidToday, [me], [badges], views, growth] = await Promise.all([
+  const [mine, assigned, paidToday, [me], [badges], views, growth, recentCommend] = await Promise.all([
     myQuests(user.id),
     myAssignments(user.id),
     submissionsPaidToday(db, user.id),
@@ -28,6 +30,7 @@ export default async function QuestsPage() {
     db.select({ n: count() }).from(userBadges).where(eq(userBadges.userId, user.id)),
     challengeViews(user.id),
     guildGrowth(),
+    recentCommendation(user.id),
   ]);
   //Unfinished challenges first; a finished one is still worth seeing until it ends
   const live = views.filter((c) => c.state === "active").sort((a, b) => Number(!!a.entry?.completedAt) - Number(!!b.entry?.completedAt));
@@ -43,6 +46,16 @@ export default async function QuestsPage() {
         badges={badges?.n ?? 0} paidToday={paidToday} toReview={open.length}
       />
       </div>
+      {recentCommend && (
+        <Link href={`/guild/${user.id}`} className="panel anim-pop flex items-center gap-4 border-gold p-4" style={{ backgroundImage: "radial-gradient(circle at 0% 50%, var(--gold-soft), transparent 70%)" }}>
+          <SealIcon size={44} />
+          <div className="min-w-0">
+            <p className="text-sm font-bold text-gold">The Guild Master commended you</p>
+            <p className="font-display text-lg font-bold">“{recentCommend.reason}”</p>
+          </div>
+          <span className="font-pixel ml-auto text-2xl text-gold">+{recentCommend.xp} XP</span>
+        </Link>
+      )}
       <BitSays lines={[...BIT.studentTips]} pose="idle" size={72} />
       <section aria-labelledby="guild-h" className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">

@@ -48,7 +48,7 @@ export function ReviewForm({ submit, xp = 0 }: { submit: ReviewAction; xp?: numb
       <input type="hidden" name="payload" value={JSON.stringify({ ...scores, comments: all })} />
 
       {(state.missing || state.error) && (
-        <div role="alert" className="rounded-md bg-danger-soft p-3 text-danger">
+        <div role="alert" className="rounded-xl bg-danger-soft p-3 text-danger">
           {state.error ?? (
             <>
               <p className="font-bold">Your review is missing:</p>
@@ -78,7 +78,7 @@ export function ReviewForm({ submit, xp = 0 }: { submit: ReviewAction; xp?: numb
                       checked={v === n} onChange={() => setScores((s) => ({ ...s, [c.key]: n }))}
                     />
                     <span
-                      className={`font-pixel grid h-11 w-11 place-items-center rounded-lg border-2 border-b-4 text-xl transition-colors peer-focus-visible:outline-3 peer-focus-visible:outline-gold ${
+                      className={`font-pixel grid h-11 w-11 place-items-center rounded-xl border-2 border-b-4 text-xl transition-colors peer-focus-visible:outline-3 peer-focus-visible:outline-gold ${
                         n <= v ? "border-gold-deep bg-gold-bright text-[#2b1d00]" : "border-line border-b-edge bg-sunken text-muted hover:border-gold"
                       }`}
                     >
@@ -97,7 +97,7 @@ export function ReviewForm({ submit, xp = 0 }: { submit: ReviewAction; xp?: numb
         {comments.length > 0 && (
           <ul className="space-y-2">
             {comments.map((c) => (
-              <li key={c.id} className={`anim-pop flex gap-2 rounded-lg border-2 bg-sunken p-3 ${c.kind === "ISSUE" ? "border-danger/40" : "border-gold/50"}`}>
+              <li key={c.id} className={`anim-pop flex gap-2 rounded-xl border-2 bg-sunken p-3 ${c.kind === "ISSUE" ? "border-danger/40" : "border-gold/50"}`}>
                 <div className="min-w-0 flex-1">
                   <p className={`flex items-center gap-1.5 text-sm font-bold ${c.kind === "ISSUE" ? "text-danger" : "text-gold"}`}><CommentIcon kind={c.kind} size={16} />{c.kind === "ISSUE" ? "Issue" : "Praise"}</p>
                   <p className="whitespace-pre-wrap break-words text-sm">{c.body}</p>

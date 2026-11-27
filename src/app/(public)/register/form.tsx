@@ -9,7 +9,7 @@ export function RegisterForm({ code }: { code: string }) {
   const f = state.fields;
   return (
     <form action={action} className="panel space-y-4 p-6">
-      {state.error && <p role="alert" className="rounded-md bg-danger-soft p-3 text-danger">{state.error}</p>}
+      {state.error && <p role="alert" className="rounded-xl bg-danger-soft p-3 text-danger">{state.error}</p>}
       <div>
         <label htmlFor="code" className="field-label">Invitation code</label>
         <input id="code" name="code" required defaultValue={f?.code ?? code} placeholder="GUILD-XXXXX-XXXXX" className="field font-mono uppercase" />

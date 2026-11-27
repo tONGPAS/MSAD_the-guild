@@ -19,7 +19,7 @@ export function WeekBars({ weeks }: { weeks: { week: string; n: number }[] }) {
   return (
     <figure className="m-0">
       <div className="flex gap-2">
-        <div aria-hidden className="relative w-6 shrink-0 text-right text-xs tabular-nums text-muted" style={{ height: "12rem" }}>
+        <div aria-hidden className="relative w-6 shrink-0 text-right text-sm tabular-nums text-muted" style={{ height: "12rem" }}>
           {ticks.map((t) => (
             <span key={t} className="absolute right-0 -translate-y-1/2" style={{ top: `${100 - (t / top) * 100}%` }}>{t}</span>
           ))}
@@ -34,7 +34,7 @@ export function WeekBars({ weeks }: { weeks: { week: string; n: number }[] }) {
                 <li key={w.week} className="group relative flex h-full flex-1 items-end justify-center" title={`Week of ${weekLabel(w.week)}: ${w.n} quest${w.n === 1 ? "" : "s"}`}>
                   {w.n > 0 && (
                     <>
-                      <span className="absolute text-xs font-bold tabular-nums text-ink" style={{ bottom: `calc(${(w.n / top) * 100}% + 2px)` }}>{w.n}</span>
+                      <span className="absolute text-sm font-bold tabular-nums text-ink" style={{ bottom: `calc(${(w.n / top) * 100}% + 2px)` }}>{w.n}</span>
                       <span className="block w-full max-w-10 rounded-t bg-brand transition-opacity group-hover:opacity-80" style={{ height: `${(w.n / top) * 100}%` }} />
                     </>
                   )}
@@ -44,7 +44,7 @@ export function WeekBars({ weeks }: { weeks: { week: string; n: number }[] }) {
           </div>
           <ol aria-hidden className="mt-1 flex gap-0.5">
             {weeks.map((w, i) => (
-              <li key={w.week} className="flex-1 text-center text-xs text-muted">
+              <li key={w.week} className="flex-1 text-center text-sm text-muted">
                 {weeks.length <= 8 || i % 2 === 0 ? weekLabel(w.week) : ""}
               </li>
             ))}

@@ -102,7 +102,6 @@
   --font-sans: "Atkinson Hyperlegible", system-ui, sans-serif;
   --font-display: "Cinzel Variable", "Cinzel", Georgia, serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
-  --font-pixel: "VT323", "JetBrains Mono Variable", monospace;
 }
 
 body {
@@ -136,7 +135,7 @@ h1, h2, h3 {
 /*Tailwind v4: @utility (not @layer) so these can be composed with @apply.
   Game feel comes from a thick bottom edge that a button "presses" into when clicked.*/
 @utility btn {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-[10px] border-b-4 px-4 font-display font-bold tracking-[0.02em] transition-[transform,border-width,filter] duration-75 active:translate-y-0.5 active:border-b-2 disabled:cursor-not-allowed disabled:opacity-60;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-b-4 px-4 font-display font-bold tracking-[0.02em] transition-[transform,border-width,filter] duration-75 active:translate-y-0.5 active:border-b-2 disabled:cursor-not-allowed disabled:opacity-60;
 }
 @utility btn-primary {
   @apply btn border-brand-deep bg-brand text-brand-ink hover:brightness-110;
@@ -147,21 +146,25 @@ h1, h2, h3 {
 @utility btn-ghost {
   @apply btn border-2 border-b-4 border-line border-b-edge bg-surface text-ink hover:border-brand active:border-b-2;
 }
+@utility btn-sm {
+  @apply min-h-9 px-3 text-sm;
+}
 @utility field-label {
   @apply mb-1 block text-sm font-bold;
 }
 @utility field {
-  @apply block min-h-11 w-full rounded-lg border-2 border-line bg-sunken px-3 py-2 text-ink placeholder:text-muted/70 focus:border-brand focus:bg-surface;
+  @apply block min-h-11 w-full rounded-xl border-2 border-line bg-sunken px-3 py-2 text-ink placeholder:text-muted/70 focus:border-brand focus:bg-surface;
 }
 @utility panel {
-  @apply rounded-xl border-2 border-b-4 border-line border-b-edge bg-surface;
+  @apply rounded-2xl border-2 border-b-4 border-line border-b-edge bg-surface;
 }
+/*Game numbers (XP, counts, timers) in the display face: heavy enough to read at a glance and
+  in the same family as the headings, so numbers and titles feel like one game*/
 @utility font-pixel {
-  font-family: var(--font-pixel);
-  font-variant-numeric: tabular-nums;
-  /*VT323 runs small; scale it to the x-height of the text around it*/
-  font-size-adjust: 0.62;
-  letter-spacing: 0.03em;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: 0.02em;
 }
 
 /*Ligatures would draw C's -> as an arrow, which misleads students reading pointer code*/
@@ -244,7 +247,7 @@ code, pre, .font-mono {
   background: var(--surface);
   border: 2px solid var(--line);
   border-bottom-width: 4px;
-  border-radius: 14px;
+  border-radius: 16px;
   padding: 0.6rem 0.85rem;
   &::before {
     content: "";
@@ -333,4 +336,18 @@ code, pre, .font-mono {
 @media (prefers-reduced-motion: reduce) {
   .tw-full { visibility: visible; }
   .tw-typed { display: none; }
+}
+
+/*CR-03 boss battles: a slow menacing bob, and one shake when a hit lands*/
+@keyframes boss-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+@keyframes boss-shake {
+  0%, 100% { transform: translateX(0); filter: none; }
+  15% { transform: translateX(-8px) rotate(-3deg); filter: brightness(1.8); }
+  35% { transform: translateX(7px) rotate(2deg); }
+  55% { transform: translateX(-5px); filter: brightness(1.3); }
+  75% { transform: translateX(3px); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .boss-idle { animation: boss-bob 2.6s ease-in-out infinite; }
+  .boss-hit { animation: boss-shake 700ms ease-out 200ms both; }
 }

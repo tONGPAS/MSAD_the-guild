@@ -41,7 +41,7 @@ export function RankSeal({ xp, size = 40 }: { xp: number; size?: number }) {
       <RankEmblem xp={xp} size={size} />
       <span className="leading-tight">
         <span className="glint block font-display text-sm font-bold">{p.label}</span>
-        <span className="font-pixel block text-xs opacity-90">{xp} XP</span>
+        <span className="font-pixel block text-sm opacity-90">{xp} XP</span>
       </span>
     </span>
   );

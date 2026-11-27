@@ -27,7 +27,7 @@ export default async function QuestBoardPage({ searchParams }: PageProps<"/board
         and then any classmate can claim it so the submitter isn&apos;t left waiting.
       </p>
       {sp.claim === "gone" && (
-        <p role="status" className="mb-4 rounded-md bg-warn-soft p-4 text-warn">That quest was reviewed or claimed by someone else just now.</p>
+        <p role="status" className="mb-4 rounded-xl bg-warn-soft p-4 text-warn">That quest was reviewed or claimed by someone else just now.</p>
       )}
       <p className="mb-3 text-sm text-muted">{rows.length} open, {staleCount} stale</p>
       {rows.length === 0 ? (

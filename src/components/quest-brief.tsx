@@ -11,13 +11,13 @@ export function QuestBrief({ context, notes, by }: { context: string | null; not
       </p>
       {context && (
         <div>
-          <p className="text-xs font-bold text-muted">What this code should do</p>
+          <p className="text-sm font-bold text-muted">What this code should do</p>
           <p className="whitespace-pre-wrap break-words">{context}</p>
         </div>
       )}
       {notes && (
         <div className={context ? "mt-3" : ""}>
-          <p className="text-xs font-bold text-muted">Notes for the reviewer</p>
+          <p className="text-sm font-bold text-muted">Notes for the reviewer</p>
           <p className="whitespace-pre-wrap break-words">{notes}</p>
         </div>
       )}

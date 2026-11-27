@@ -24,7 +24,7 @@ export function NewQuestForm({ attachments, xpLeftToday, challenge }: { attachme
       {/*After a failed submit the server sends back the challenge id, or "" if it can no longer be answered*/}
       {keepChallenge && <input type="hidden" name="challenge" value={keepChallenge} />}
       <div className="panel space-y-4 p-6">
-        {state.error && <p role="alert" className="rounded-md bg-danger-soft p-3 text-danger">{state.error}</p>}
+        {state.error && <p role="alert" className="rounded-xl bg-danger-soft p-3 text-danger">{state.error}</p>}
         <div>
           <label htmlFor="title" className="field-label">Title</label>
           <input id="title" name="title" required maxLength={120} defaultValue={f?.title} placeholder="e.g. Stack push and pop using a linked list" className="field" />
@@ -35,7 +35,7 @@ export function NewQuestForm({ attachments, xpLeftToday, challenge }: { attachme
             {LANGS.map(([v, label]) => (
               <label key={v} className="cursor-pointer">
                 <input type="radio" name="language" value={v} defaultChecked={(f?.language ?? "c") === v} className="peer sr-only" />
-                <span className="block rounded-lg border-2 border-b-4 border-line border-b-edge bg-surface px-4 py-1.5 font-mono font-bold peer-checked:border-brand peer-checked:bg-brand-soft peer-checked:text-brand peer-focus-visible:outline-3 peer-focus-visible:outline-gold">{label}</span>
+                <span className="block rounded-xl border-2 border-b-4 border-line border-b-edge bg-surface px-4 py-1.5 font-mono font-bold peer-checked:border-brand peer-checked:bg-brand-soft peer-checked:text-brand peer-focus-visible:outline-3 peer-focus-visible:outline-gold">{label}</span>
               </label>
             ))}
             <span className="text-sm text-muted">The Guild reviews C and C++ during the pilot.</span>
@@ -94,7 +94,7 @@ export function NewQuestForm({ attachments, xpLeftToday, challenge }: { attachme
                 <span className={`flex flex-col items-center gap-1 rounded-xl border-2 border-b-4 border-line border-b-edge bg-surface px-1 py-3 transition-transform peer-checked:-translate-y-0.5 peer-focus-visible:outline-3 peer-focus-visible:outline-gold motion-reduce:transition-none ${PICKED[l.v]}`}>
                   <Gem level={l.v} size={26} />
                   <span className={`text-sm font-extrabold ${l.text}`}>{l.rarity}</span>
-                  <span className="text-xs text-muted">{l.diff}</span>
+                  <span className="text-sm text-muted">{l.diff}</span>
                 </span>
               </label>
             ))}

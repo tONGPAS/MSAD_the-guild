@@ -18,9 +18,16 @@ export const XP = {
   HELPFUL_RATING: 15,
   //CR-02: the reviewer whose comment the submitter thanked
   COIN: 5,
+  //CR-03: a Guild Master confirmed the comment was right
+  SEAL_ENDORSED: 10,
 } as const;
-//CHALLENGE pays whatever the Guild Master set, so it has no fixed amount here
-export type XpAction = keyof typeof XP | "CHALLENGE";
+//CHALLENGE and COMMENDATION pay whatever the Guild Master set, so they have no fixed amount here
+export type XpAction = keyof typeof XP | "CHALLENGE" | "COMMENDATION";
+
+//CR-03 commendations: a few fixed sizes, at most one per student per Manila day,
+//and a daily limit per Guild Master, so bonus XP cannot swamp earned XP
+export const COMMEND_XP = [10, 25, 50] as const;
+export const COMMENDS_PER_GM_PER_DAY = 10;
 
 //Only the first few quests a day earn submit XP, so junk quests cannot farm points.
 //Submitting more still works; it just pays nothing.

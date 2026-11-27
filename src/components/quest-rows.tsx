@@ -29,7 +29,7 @@ export function QuestRows({ rows, empty, href = (r) => `/quests/${r.refNo}` }: {
               href={href(r)}
               className="panel group flex items-center gap-3 px-3 py-3 transition-transform hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
             >
-              <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg ${rar.soft}`}>
+              <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl ${rar.soft}`}>
                 <Gem level={r.difficulty} size={24} />
               </span>
               <span className="min-w-0 flex-1">

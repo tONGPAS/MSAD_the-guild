@@ -57,7 +57,7 @@ export function RewardBurst({ title, message, xpGained, xpAfter, badges = [], su
           <div className="flex items-center gap-2 rounded-xl border-2 border-line bg-surface px-3 py-2">
             <Crest id={summoned.id} name={summoned.name} size={36} />
             <span className="leading-tight">
-              <span className="block text-xs text-muted">Reviewer summoned</span>
+              <span className="block text-sm text-muted">Reviewer summoned</span>
               <span className="block font-bold">{summoned.name}</span>
             </span>
           </div>

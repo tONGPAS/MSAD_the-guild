@@ -10,6 +10,7 @@ const BLANK: Record<Kind, Template> = {
   GOAL: { key: "", kind: "GOAL", scope: "PERSONAL", title: "", description: "", metric: "REVIEWS", target: 3, xpReward: 25, days: 7 },
   CODING: { key: "", kind: "CODING", scope: "PERSONAL", title: "", description: "", xpReward: 30, days: 7, language: "c" },
   REVIEW: { key: "", kind: "REVIEW", scope: "PERSONAL", title: "", description: "Review this code like a real quest. Score it and comment on every problem you find.", xpReward: 20, days: 7, language: "c", code: "", context: "" },
+  BOSS: { key: "", kind: "BOSS", scope: "GUILD", title: "", description: "Bugs are hiding in this code. Name a bug's line and explain it to strike the boss. Defeat it together and everyone who landed a hit shares the loot.", xpReward: 40, days: 7, language: "c", code: "", context: "", bugs: [] },
 };
 
 const GROUPS: { title: string; blurb: string; pick: (t: Template) => boolean; kind: Kind }[] = [
@@ -17,6 +18,7 @@ const GROUPS: { title: string; blurb: string; pick: (t: Template) => boolean; ki
   { title: "Guild goals", blurb: "One shared target for everyone. All who help get the reward.", pick: (t) => t.kind === "GOAL" && t.scope === "GUILD", kind: "GOAL" },
   { title: "Coding challenges", blurb: "Students answer with a quest; the reward comes when a classmate reviews it.", pick: (t) => t.kind === "CODING", kind: "CODING" },
   { title: "Review challenges", blurb: "Everyone reviews the same code, then sees how classmates reviewed it.", pick: (t) => t.kind === "REVIEW", kind: "REVIEW" },
+  { title: "Boss battles", blurb: "Plant bugs in code. The whole Guild hunts them down together, and every hit takes a chunk of the boss's HP.", pick: (t) => t.kind === "BOSS", kind: "BOSS" },
 ];
 
 export default async function NewChallenge({ searchParams }: PageProps<"/faculty/challenges/new">) {
@@ -64,7 +66,7 @@ export default async function NewChallenge({ searchParams }: PageProps<"/faculty
                 </span>
                 <span className="line-clamp-3 text-sm text-muted">{t.description}</span>
                 <span className="mt-auto pt-1 text-sm font-bold">
-                  {t.metric ? `${t.target} ${METRICS[t.metric].unit} · ` : t.language ? `${t.language === "cpp" ? "C++" : "C"} · ` : ""}{t.days} days
+                  {t.metric ? `${t.target} ${METRICS[t.metric].unit} · ` : t.language ? `${t.language === "cpp" ? "C++" : "C"} · ` : ""}{t.bugs ? `${t.bugs.length} bugs · ` : ""}{t.days} days
                 </span>
               </Link>
             ))}

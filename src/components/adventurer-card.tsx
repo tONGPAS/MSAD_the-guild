@@ -36,7 +36,7 @@ export function AdventurerCard(p: { id: string; name: string; xp: number; streak
 function Stat({ label, value, icon, href, hot }: { label: string; value: number | string; icon?: React.ReactNode; href?: string; hot?: boolean }) {
   const body = (
     <>
-      <dt className="text-xs text-muted">{label}</dt>
+      <dt className="text-sm text-muted">{label}</dt>
       <dd className={`font-pixel flex items-center gap-1.5 text-2xl ${hot ? "text-warn" : ""}`}>{icon}{value}</dd>
     </>
   );

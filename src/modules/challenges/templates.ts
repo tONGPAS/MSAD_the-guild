@@ -1,6 +1,7 @@
 //CR-02: premade challenges a Guild Master starts from. Every field can be edited before publishing.
 export type Metric = "REVIEWS" | "PRAISE" | "DEEP_REVIEWS" | "FAST_RESOLVES" | "HELPFUL" | "COINS";
-export type Kind = "GOAL" | "CODING" | "REVIEW";
+export type Kind = "GOAL" | "CODING" | "REVIEW" | "BOSS";
+export type Bug = { lines: number[]; label: string };
 export type Template = {
   key: string;
   kind: Kind;
@@ -14,6 +15,7 @@ export type Template = {
   language?: "c" | "cpp";
   code?: string;
   context?: string;
+  bugs?: Bug[];
 };
 
 //What each goal counts, in words a student understands
@@ -26,10 +28,13 @@ export const METRICS: Record<Metric, { label: string; unit: string }> = {
   COINS: { label: "Thank-you coins received", unit: "coins" },
 };
 
-export const KIND_LABEL: Record<Kind, string> = { GOAL: "Goal", CODING: "Coding challenge", REVIEW: "Review challenge" };
+export const KIND_LABEL: Record<Kind, string> = { GOAL: "Goal", CODING: "Coding challenge", REVIEW: "Review challenge", BOSS: "Boss battle" };
 
 //Limits that keep XP sane whatever a Guild Master types
-export const CHALLENGE_LIMITS = { maxXp: 100, maxDays: 28, maxTarget: 50 };
+export const CHALLENGE_LIMITS = { maxXp: 100, maxDays: 28, maxTarget: 50, maxBugs: 10 };
+
+//Boss battles: wrong guesses allowed per student, and how much a strike must explain
+export const BOSS = { missesAllowed: 3, minWords: 6 };
 
 export const TEMPLATES: Template[] = [
   { key: "review-sprint", kind: "GOAL", scope: "PERSONAL", title: "Review Sprint", description: "Finish 3 peer reviews this week. Every review you finish helps a classmate move forward.", metric: "REVIEWS", target: 3, xpReward: 30, days: 7 },
@@ -99,6 +104,96 @@ int main() {
     std::cout << countAbove(scores, 75) << std::endl;
 }`,
   },
+  {
+    key: "segfault-dragon", kind: "BOSS", scope: "GUILD", title: "The Segfault Dragon", language: "c", xpReward: 40, days: 7,
+    description: "Five bugs are hiding in this program. Find a bug, name its line, and explain it to strike the dragon. When the Guild finds all five, everyone who landed a hit shares the loot.",
+    context: "Builds a list of scores and copies a name, then prints them.",
+    code: `#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+int *make_scores(int n) {
+    int scores[n];
+    for (int i = 0; i <= n; i++) {
+        scores[i] = i * 10;
+    }
+    return scores;
+}
+
+char *copy_name(const char *name) {
+    char *buf = malloc(strlen(name));
+    strcpy(buf, name);
+    return buf;
+}
+
+int main(void) {
+    int *s = make_scores(5);
+    char *who = copy_name("Guildmate");
+    printf("%s scored %d\\n", who, s[2]);
+    if (s[0] = 0) {
+        printf("First score is zero\\n");
+    }
+    return 0;
+}`,
+    bugs: [
+      { lines: [7, 8], label: "The loop runs while i <= n, so it writes one element past the end of the array." },
+      { lines: [6, 10], label: "It returns a pointer to a local array, which no longer exists once the function returns." },
+      { lines: [14], label: "malloc(strlen(name)) leaves no room for the '\\0' that strcpy writes." },
+      { lines: [23], label: "s[0] = 0 assigns instead of comparing; it should be ==." },
+      { lines: [21, 26], label: "who is never freed, so the copied name leaks." },
+    ],
+  },
+  {
+    key: "average-ogre", kind: "BOSS", scope: "GUILD", title: "The Average Ogre", language: "cpp", xpReward: 35, days: 7,
+    description: "Four bugs guard this grade calculator. Name the line and explain the bug to land a hit. Defeat the ogre together and everyone who hit it shares the loot.",
+    context: "Averages a list of scores and turns an average into a letter grade.",
+    code: `#include <iostream>
+#include <vector>
+#include <string>
+
+double average(const std::vector<int>& v) {
+    int sum = 0;
+    for (size_t i = 1; i < v.size(); i++) {
+        sum += v[i];
+    }
+    return sum / v.size();
+}
+
+std::string grade(double avg) {
+    if (avg > 90) return "A";
+    if (avg > 80) return "B";
+    if (avg > 75) return "C";
+}
+
+int main() {
+    std::vector<int> scores;
+    std::cout << average(scores) << std::endl;
+    std::cout << grade(75) << std::endl;
+}`,
+    bugs: [
+      { lines: [7], label: "The loop starts at 1, so the first score is never added." },
+      { lines: [10], label: "sum / v.size() is integer division, so the decimals are lost before it becomes a double." },
+      { lines: [20, 21], label: "average() is called on an empty vector, which divides by zero." },
+      { lines: [16, 17], label: "grade() can reach the end without returning anything, which is undefined behaviour." },
+    ],
+  },
 ];
+
+//"7, 8: the loop runs one past the end" -> { lines: [7, 8], label }. One bug per line of text.
+export function parseBugs(text: string, codeLines: number): Bug[] | string {
+  const out: Bug[] = [];
+  for (const raw of text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean)) {
+    const m = raw.match(/^([\d\s,]+)[:|-]\s*(.{5,300})$/);
+    if (!m) return `Write each bug as "line numbers: what is wrong", e.g. "7, 8: the loop runs one past the end". This line doesn't fit: ${raw.slice(0, 60)}`;
+    const lines = [...new Set(m[1].split(/[\s,]+/).filter(Boolean).map(Number))];
+    if (lines.some((n) => !Number.isInteger(n) || n < 1 || n > codeLines)) return `Line numbers must be between 1 and ${codeLines}, the length of the code. Check: ${raw.slice(0, 60)}`;
+    out.push({ lines, label: m[2].trim() });
+  }
+  if (out.length === 0) return "List at least one planted bug.";
+  if (out.length > CHALLENGE_LIMITS.maxBugs) return `A boss can hide ${CHALLENGE_LIMITS.maxBugs} bugs at most.`;
+  return out;
+}
+
+export const bugsToText = (bugs: Bug[] = []) => bugs.map((b) => `${b.lines.join(", ")}: ${b.label}`).join("\n");
 
 export const templateFor = (key: string) => TEMPLATES.find((t) => t.key === key);

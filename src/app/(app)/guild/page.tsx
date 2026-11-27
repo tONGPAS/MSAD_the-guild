@@ -30,7 +30,7 @@ export default async function GuildHallPage() {
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-bold">{m.name}{m.id === me.id && " (you)"}</span>
                     <span className="mt-0.5 flex items-center gap-1.5 text-sm font-bold text-gold"><CrownEmblem size={18} /> {GUILD_MASTER}</span>
-                    <span className="mt-1 block text-xs text-muted">Faculty. Handles mentor reviews.</span>
+                    <span className="mt-1 block text-sm text-muted">Faculty. Handles mentor reviews.</span>
                   </span>
                 </div>
               </li>
@@ -59,7 +59,7 @@ export default async function GuildHallPage() {
                     <span className="font-pixel ml-auto text-gold">{m.xpTotal} XP</span>
                   </span>
                   <XpBar xp={m.xpTotal} className="mt-1" />
-                  <span className="mt-1 block text-xs text-muted">
+                  <span className="mt-1 block text-sm text-muted">
                     {m.streak > 0 ? `${m.streak}-week streak` : "No streak yet"}, {m.badges} of 5 badges
                   </span>
                 </span>

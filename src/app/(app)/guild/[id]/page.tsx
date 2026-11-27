@@ -10,6 +10,9 @@ import { Crest } from "@/components/crest";
 import { RankEmblem, XpBar } from "@/components/rank-seal";
 import { formatRef, RANKS, rankProgress } from "@/lib/rules";
 import { ago } from "@/lib/time";
+import { commendationsFor } from "@/modules/commend/service";
+import { CommendForm } from "@/components/commend-form";
+import { SealIcon } from "@/components/seal-view";
 
 export const metadata: Metadata = { title: "Profile" };
 
@@ -18,6 +21,10 @@ const ACTION_LABEL: Record<string, string> = {
   COMPLETE_REVIEW: "Completed a review",
   RESOLVE_FAST: "Resolved a quest within 48 hours",
   HELPFUL_RATING: "Review rated helpful",
+  COIN: "Received a thank-you coin",
+  CHALLENGE: "Completed a challenge",
+  SEAL_ENDORSED: "Comment endorsed by the Guild Master",
+  COMMENDATION: "Commended by the Guild Master",
 };
 
 //SC-08, FR-31
@@ -34,6 +41,7 @@ export default async function ProfilePage({ params }: PageProps<"/guild/[id]">) 
   const tstats = (await titleStats([p.user.id])).get(p.user.id);
   //A review links only where the quest page would open for this viewer (BRL-10)
   const canOpen = (submitterId: string) => viewer.role === "FACULTY" || self || submitterId === viewer.id;
+  const commends = await commendationsFor(p.user.id);
 
   return (
     <div className="space-y-8">
@@ -51,6 +59,25 @@ export default async function ProfilePage({ params }: PageProps<"/guild/[id]">) 
           <p className="mt-1 text-sm text-muted">{prog.next ? `${prog.toNext} XP to reach ${prog.next}` : "Reached the highest rank."}</p>
         </div>
       </section>
+
+      {viewer.role === "FACULTY" && p.user.status === "ACTIVE" && <CommendForm studentId={p.user.id} name={p.user.name} />}
+
+      {commends.length > 0 && (
+        <section aria-labelledby="commends">
+          <h2 id="commends" className="mb-3 text-xl font-bold">Commendations</h2>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {commends.map((c) => (
+              <li key={c.id} className="panel flex items-start gap-3 border-gold p-4">
+                <SealIcon size={28} />
+                <div className="min-w-0">
+                  <p className="font-bold">“{c.reason}”</p>
+                  <p className="text-sm text-muted">{c.by}, {ago(c.at)} · <span className="font-pixel text-base text-gold">+{c.xp} XP</span></p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat label="Review streak" value={p.user.streak} unit={p.user.streak === 1 ? "week" : "weeks"} />
@@ -72,7 +99,7 @@ export default async function ProfilePage({ params }: PageProps<"/guild/[id]">) 
               <li key={code} className={`flex flex-col items-center gap-2 rounded-xl border-2 p-4 text-center ${at ? "border-gold border-b-4 border-b-gold-deep bg-gold-soft" : "border-dashed border-line text-muted"}`}>
                 <BadgeIcon code={code} earned={!!at} />
                 <p className="font-bold leading-tight">{BADGES[code].label}</p>
-                <p className="text-xs">{at ? `Earned ${ago(at)}` : BADGES[code].how}</p>
+                <p className="text-sm">{at ? `Earned ${ago(at)}` : BADGES[code].how}</p>
               </li>
             );
           })}
@@ -89,7 +116,7 @@ export default async function ProfilePage({ params }: PageProps<"/guild/[id]">) 
             return (
               <li key={t.code} className={`rounded-xl border-2 p-3 ${got ? "border-epic border-b-4 bg-epic-soft" : "border-dashed border-line text-muted"}`}>
                 <p className={`font-display font-bold leading-tight ${got ? "glint text-epic" : ""}`}>{t.label}</p>
-                <p className="text-xs">{t.how}</p>
+                <p className="text-sm">{t.how}</p>
                 <p className="font-pixel mt-1 text-base">{Math.min(n, t.need)}/{t.need}</p>
               </li>
             );
@@ -131,7 +158,7 @@ export default async function ProfilePage({ params }: PageProps<"/guild/[id]">) 
             <h2 id="ranks" className="mb-3 text-xl font-bold">Ranks</h2>
             <ol className="flex flex-wrap gap-2">
               {RANKS.map((r) => (
-                <li key={r.rank} className={`rounded-md border px-3 py-2 text-sm ${p.user.xpTotal >= r.min ? "border-gold bg-gold-soft font-bold" : "border-line text-muted"}`}>
+                <li key={r.rank} className={`rounded-xl border px-3 py-2 text-sm ${p.user.xpTotal >= r.min ? "border-gold bg-gold-soft font-bold" : "border-line text-muted"}`}>
                   {r.label} <span className="font-normal">({r.min} XP)</span>
                 </li>
               ))}

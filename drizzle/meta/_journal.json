@@ -50,6 +50,13 @@
       "when": 1794126502328,
       "tag": "0006_challenges_coins",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1795801722933,
+      "tag": "0007_gm_seal_boss_commendation",
+      "breakpoints": true
     }
   ]
 }
