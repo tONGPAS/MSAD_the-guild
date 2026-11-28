@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 //A boss is a glitched cousin of Bit: same blob, angrier, with horns and a crack per bug left.
 //mood "hit" shakes it once; "defeated" flattens it with X eyes.
 export function BossSprite({ size = 120, mood = "idle", hp = 1 }: { size?: number; mood?: "idle" | "hit" | "defeated"; hp?: number }) {
@@ -61,5 +63,44 @@ export function BossHp({ total, found, compact }: { total: number; found: number
         ))}
       </div>
     </div>
+  );
+}
+
+//The big banner a boss gets at the top of the student's Challenges page: an arena panel that
+//looks the same in light and dark mode, so the boss always stands out from the regular cards
+export function BossBanner({ c }: { c: { id: string; title: string; description: string; xpReward: number; bossTotal: number; bossFound: number; bossMine: number; msLeft: number } }) {
+  const defeated = c.bossTotal > 0 && c.bossFound >= c.bossTotal;
+  const days = Math.max(0, Math.ceil(c.msLeft / 86_400_000));
+  return (
+    <Link
+      href={`/challenges/${c.id}`}
+      className="group relative flex flex-col gap-5 overflow-hidden rounded-2xl border-2 border-b-4 border-[#5c1422] border-b-[#2a050c] p-5 text-[#f6e9dc] transition-transform hover:-translate-y-0.5 motion-reduce:hover:translate-y-0 sm:flex-row sm:items-center"
+      style={{ background: "radial-gradient(circle at 12% 40%, #6d1526 0%, #3a0a14 45%, #1d070c 100%)" }}
+    >
+      <span aria-hidden className="pointer-events-none absolute inset-0 opacity-25" style={{ backgroundImage: "repeating-linear-gradient(135deg, transparent 0 14px, rgba(242,195,61,0.08) 14px 15px)" }} />
+      <div className="relative self-center">
+        <BossSprite size={128} mood={defeated ? "defeated" : "idle"} hp={c.bossTotal ? (c.bossTotal - c.bossFound) / c.bossTotal : 1} />
+      </div>
+      <div className="relative min-w-0 flex-1 space-y-3">
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span className="rounded-full bg-[#f2c33d] px-2.5 py-0.5 font-bold text-[#2a050c]">{defeated ? "Defeated" : "Boss battle"}</span>
+          {!defeated && <span className="text-[#e6c9b8]">{days === 1 ? "1 day left" : `${days} days left`}</span>}
+          <span className="font-pixel ml-auto text-lg text-[#f2c33d]">+{c.xpReward} XP loot</span>
+        </div>
+        <p className="font-display text-2xl leading-tight font-extrabold text-[#fff4e6]">{c.title}</p>
+        <p className="line-clamp-2 text-[#e6c9b8]">{c.description}</p>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <span className="font-bold">{defeated ? "All bugs found" : "Boss HP"}</span>
+          <span className="font-pixel text-lg">{Math.max(0, c.bossTotal - c.bossFound)}/{c.bossTotal}</span>
+          <span className="text-sm text-[#e6c9b8]">{c.bossMine > 0 ? `You landed ${c.bossMine} hit${c.bossMine === 1 ? "" : "s"}` : defeated ? "You missed this one" : "No hits from you yet"}</span>
+        </div>
+        <div className="flex gap-1" aria-hidden>
+          {Array.from({ length: c.bossTotal }, (_, i) => (
+            <span key={i} className={`h-4 flex-1 rounded-full border-2 ${i < c.bossTotal - c.bossFound ? "border-[#ff8a8a]/40 bg-[#e0414f]" : "border-[#5c1422] bg-[#2a050c]"}`} />
+          ))}
+        </div>
+      </div>
+      <span className="btn relative self-start border-[#7d5a05] bg-[#f2c33d] text-[#2a050c] sm:self-center">{defeated ? "See the battle" : "Join the fight"}</span>
+    </Link>
   );
 }

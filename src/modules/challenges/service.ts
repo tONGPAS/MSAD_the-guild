@@ -106,6 +106,8 @@ export type ChallengeView = Challenge & {
   //Boss battles only: planted bugs and how many the Guild has found
   bossTotal: number;
   bossFound: number;
+  //Hits this student has landed on the boss
+  bossMine: number;
 };
 
 //Everything the challenge screens need for one viewer
@@ -117,6 +119,10 @@ export async function challengeViews(userId: string | null, opts: { includeEnded
   const entryCount = new Map(counts.map((c) => [c.challenge_id, Number(c.n)]));
   const hits = await db.execute(sql`select challenge_id, count(*)::int as n from boss_hits where bug is not null group by challenge_id`) as unknown as { challenge_id: string; n: number }[];
   const hitCount = new Map(hits.map((h) => [h.challenge_id, Number(h.n)]));
+  const myHits = userId
+    ? ((await db.execute(sql`select challenge_id, count(*)::int as n from boss_hits where bug is not null and user_id = ${userId} group by challenge_id`)) as unknown as { challenge_id: string; n: number }[])
+    : [];
+  const myHitCount = new Map(myHits.map((h) => [h.challenge_id, Number(h.n)]));
   const out: ChallengeView[] = [];
   for (const ch of list) {
     const state = now < ch.startsAt ? "upcoming" : now >= ch.endsAt ? "ended" : "active";
@@ -129,7 +135,7 @@ export async function challengeViews(userId: string | null, opts: { includeEnded
       g = [...by.values()].reduce((a, b) => a + b, 0);
     }
     const e = mine.find((x) => x.challengeId === ch.id);
-    out.push({ ...ch, state, mine: m, guildTotal: g, entry: e ? { completedAt: e.completedAt, questId: e.questId } : null, entries: entryCount.get(ch.id) ?? 0, msLeft: ch.endsAt.getTime() - now.getTime(), bossTotal: ch.bugs?.length ?? 0, bossFound: hitCount.get(ch.id) ?? 0 });
+    out.push({ ...ch, state, mine: m, guildTotal: g, entry: e ? { completedAt: e.completedAt, questId: e.questId } : null, entries: entryCount.get(ch.id) ?? 0, msLeft: ch.endsAt.getTime() - now.getTime(), bossTotal: ch.bugs?.length ?? 0, bossFound: hitCount.get(ch.id) ?? 0, bossMine: myHitCount.get(ch.id) ?? 0 });
   }
   return out;
 }

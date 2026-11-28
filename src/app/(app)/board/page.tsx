@@ -40,25 +40,31 @@ export default async function QuestBoardPage({ searchParams }: PageProps<"/board
             const assignedToMe = r.reviewerId === user.id;
             const canClaim = stale && user.role === "STUDENT" && !mine && !assignedToMe;
             return (
-              <li key={r.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
-                <span className="w-24 shrink-0 font-mono text-sm text-muted">{formatRef(r.refNo)}</span>
-                <span className="min-w-0 flex-1 basis-48">
-                  <span className="block font-bold">{r.title}</span>
-                  {(mine || assignedToMe) && <span className="text-sm text-muted">{mine ? "Your quest" : "Assigned to you"}</span>}
-                </span>
-                <DifficultyTag level={r.difficulty} />
-                {r.prSize !== null && <span className="text-sm text-muted">{r.prSize} lines</span>}
-                <span className="w-28 text-sm text-muted">{ago(r.createdAt)}</span>
-                <StatusTag status={r.status} />
-                {stale && <span className="rounded-full bg-danger-soft px-2.5 py-0.5 text-sm font-bold text-danger">Stale</span>}
-                {canClaim && (
-                  <form action={claimQuest.bind(null, r.id)}>
-                    <SubmitButton pending="Claiming..." className="btn-ghost">Claim and review</SubmitButton>
-                  </form>
-                )}
-                {assignedToMe && r.status === "IN_REVIEW" && (
-                  <Link href={`/quests/${r.refNo}/review`} className="btn-primary">Review it</Link>
-                )}
+              <li key={r.id} className="grid gap-3 px-4 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center sm:gap-6">
+                <div className="min-w-0">
+                  <p className="flex flex-wrap items-baseline gap-x-2 text-sm text-muted">
+                    <span className="font-mono">{formatRef(r.refNo)}</span>
+                    {(mine || assignedToMe) && <span className="font-bold">· {mine ? "Your quest" : "Assigned to you"}</span>}
+                  </p>
+                  <p className="font-bold leading-snug break-words">{r.title}</p>
+                  <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
+                    <DifficultyTag level={r.difficulty} />
+                    {r.prSize !== null && <span>{r.prSize} lines</span>}
+                    <span className="whitespace-nowrap">{ago(r.createdAt)}</span>
+                  </div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 sm:flex-nowrap sm:justify-end">
+                  <StatusTag status={r.status} />
+                  {stale && <span className="whitespace-nowrap rounded-full bg-danger-soft px-2.5 py-0.5 text-sm font-bold text-danger">Stale</span>}
+                  {canClaim && (
+                    <form action={claimQuest.bind(null, r.id)}>
+                      <SubmitButton pending="Claiming..." className="btn-ghost btn-sm whitespace-nowrap">Claim and review</SubmitButton>
+                    </form>
+                  )}
+                  {assignedToMe && r.status === "IN_REVIEW" && (
+                    <Link href={`/quests/${r.refNo}/review`} className="btn-primary btn-sm whitespace-nowrap">Review it</Link>
+                  )}
+                </div>
               </li>
             );
           })}
