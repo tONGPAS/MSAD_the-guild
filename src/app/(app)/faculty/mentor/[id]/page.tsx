@@ -37,7 +37,7 @@ export default async function MentorReviewPage({ params }: PageProps<"/faculty/m
           <span>by {q.submitter.name}</span>
           <Link href={`/quests/${q.refNo}`} className="underline">See the peer review so far</Link>
         </div>
-        <p className="mt-4 rounded-xl border-2 border-line bg-surface p-4">
+        <p className="mt-4 rounded-xl border border-line bg-surface p-4">
           <span className="block text-sm font-bold text-muted">What the student asked</span>
           <span className="whitespace-pre-wrap break-words">{mr.reason}</span>
         </p>
@@ -47,7 +47,7 @@ export default async function MentorReviewPage({ params }: PageProps<"/faculty/m
           <QuestBrief context={q.context} notes={q.notes} by={q.submitter.name} />
           <CodeView link={q.link} prTitle={q.prTitle} prSize={q.prSize} snippet={q.snippet} image={image} language={q.language} />
         </div>
-        <ReviewForm submit={submitMentorReview.bind(null, mr.id)} />
+        <ReviewForm submit={submitMentorReview.bind(null, mr.id)} draftKey={`mentor-${mr.id}`} />
       </div>
     </div>
   );

@@ -13,7 +13,7 @@ export function AdventurerCard(p: { id: string; name: string; xp: number; streak
         <Crest id={p.id} name={p.name} size={56} ring />
         <div className="min-w-48 flex-1">
           <p className="text-sm text-muted">Welcome back</p>
-          <p className="font-display text-2xl font-extrabold leading-tight">{p.name.split(" ")[0]}</p>
+          <p className="font-display text-2xl font-bold leading-tight">{p.name.split(" ")[0]}</p>
           <div className="mt-2 flex items-center gap-2">
             <RankEmblem xp={p.xp} size={26} />
             <span className="glint font-display font-bold text-gold-deep">{prog.label}</span>

@@ -103,7 +103,7 @@ export function GuideTour({ role, autoStart }: { role: "STUDENT" | "FACULTY"; au
       {rect ? (
         <div
           aria-hidden
-          className="pointer-events-none fixed rounded-xl outline-3 outline-gold-bright transition-all duration-300 motion-reduce:transition-none"
+          className="pointer-events-none fixed rounded-xl outline-3 outline-accent-bright transition-all duration-300 motion-reduce:transition-none"
           style={{ left: rect.left - pad, top: rect.top - pad, width: rect.width + pad * 2, height: rect.height + pad * 2, boxShadow: "0 0 0 9999px rgb(18 10 28 / 0.62)" }}
         />
       ) : (
@@ -117,7 +117,7 @@ export function GuideTour({ role, autoStart }: { role: "STUDENT" | "FACULTY"; au
           <Bit pose={step.pose} size={88} />
           <div className="panel mb-3 min-w-0 flex-1 p-4">
             <p className="font-pixel text-sm text-muted">Step {i + 1} of {steps.length}</p>
-            <h2 id="tour-title" className="font-display text-xl font-extrabold">{step.title}</h2>
+            <h2 id="tour-title" className="font-display text-xl font-bold">{step.title}</h2>
             <p id="tour-body" className="mt-1">{step.body}</p>
             <div className="mt-4 flex flex-wrap items-center gap-2">
               {i > 0 && <button type="button" className="btn-ghost" onClick={() => setI(i - 1)}>Back</button>}

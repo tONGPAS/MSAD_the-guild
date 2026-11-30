@@ -32,7 +32,7 @@ export function ChallengeForm({ t }: { t: Template }) {
               {(["PERSONAL", "GUILD"] as const).map((s) => (
                 <label key={s} className="cursor-pointer">
                   <input type="radio" name="scope" value={s} checked={scope === s} onChange={() => setScope(s)} className="peer sr-only" />
-                  <span className="block rounded-xl border-2 border-b-4 border-line bg-surface px-3 py-1.5 font-bold peer-checked:border-brand peer-checked:bg-brand-soft peer-checked:text-brand peer-focus-visible:outline-3 peer-focus-visible:outline-gold">
+                  <span className="block rounded-xl border border-line bg-surface px-3 py-1.5 font-bold peer-checked:border-brand peer-checked:bg-brand-soft peer-checked:text-brand peer-focus-visible:outline-3 peer-focus-visible:outline-accent">
                     {s === "PERSONAL" ? "Each student" : "The whole Guild together"}
                   </span>
                 </label>
@@ -61,7 +61,7 @@ export function ChallengeForm({ t }: { t: Template }) {
             {LANGS.map(([v, label]) => (
               <label key={v} className="cursor-pointer">
                 <input type="radio" name="language" value={v} defaultChecked={(t.language ?? "c") === v} className="peer sr-only" />
-                <span className="block rounded-xl border-2 border-b-4 border-line bg-surface px-4 py-1.5 font-mono font-bold peer-checked:border-brand peer-checked:bg-brand-soft peer-checked:text-brand peer-focus-visible:outline-3 peer-focus-visible:outline-gold">{label}</span>
+                <span className="block rounded-xl border border-line bg-surface px-4 py-1.5 font-mono font-bold peer-checked:border-brand peer-checked:bg-brand-soft peer-checked:text-brand peer-focus-visible:outline-3 peer-focus-visible:outline-accent">{label}</span>
               </label>
             ))}
           </div>

@@ -25,7 +25,7 @@ export function SealView({ seal, note, viewerIsAuthor }: { seal: "ENDORSED" | "C
     );
   }
   return (
-    <div className="mt-3 flex items-start gap-2 rounded-xl border-2 border-brand/30 bg-brand-soft px-3 py-2">
+    <div className="mt-3 flex items-start gap-2 rounded-xl border border-brand/30 bg-brand-soft px-3 py-2">
       <SealIcon />
       <div className="min-w-0 text-sm">
         <p className="font-bold text-brand">Guild Master&apos;s correction</p>

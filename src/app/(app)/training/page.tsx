@@ -44,7 +44,7 @@ export default async function TrainingMap() {
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-baseline gap-x-2">
-                  <span className="font-display text-xl font-extrabold">{l.title}</span>
+                  <span className="font-display text-xl font-bold">{l.title}</span>
                   <span className="text-sm font-bold text-muted">{l.tag}</span>
                 </span>
                 <span className="block text-muted">{open ? l.goal : `Finish level ${l.n - 1} to open this.`}</span>

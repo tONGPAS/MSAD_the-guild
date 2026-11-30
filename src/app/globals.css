@@ -1,72 +1,110 @@
 @import "tailwindcss";
 
-/*Guild identity: CIT-U maroon banner + gold trim; violet-tinted stone ground (not cream);
-  jewel rarity tones for quest difficulty; one bold device, pixel numerals, used only for game numbers*/
+/*Arcade Night: a night-time castle lit with neon. Violet is the guild's colour, cyan the accent,
+  amber is kept for XP and loot. Dark is the default look; light follows the same hues.
+  data-theme on <html> (the header toggle) overrides the system setting.*/
 :root {
-  --canvas: #eeecf3;
+  --canvas: #f4f4fb;
   --surface: #ffffff;
-  --sunken: #f6f5fa;
-  --ink: #1d1a26;
-  --muted: #5d586b;
-  --line: #d9d5e4;
-  --edge: #c7c1d8;
-  --brand: #7a1f2b;
-  --brand-deep: #55121c;
+  --sunken: #f0f0f8;
+  --ink: #141327;
+  --muted: #5f5d78;
+  --line: #e2e1ef;
+  --edge: #d4d2e6;
+  --brand: #6d4aff;
+  --brand-deep: #5233e0;
   --brand-ink: #ffffff;
-  --brand-soft: #f5e8eb;
-  --banner: #7a1f2b;
-  --banner-deep: #55121c;
-  --gold: #a87a0a;
-  --gold-bright: #e0aa25;
-  --gold-deep: #7d5a05;
-  --gold-soft: #f8efd4;
-  --common: #17806a;
-  --common-soft: #dff3ec;
-  --rare: #2860c8;
-  --rare-soft: #e2ebfb;
-  --epic: #7a3dd0;
-  --epic-soft: #efe6fc;
-  --ok: #24733f;
-  --ok-soft: #e2f2e6;
-  --warn: #8a5600;
-  --warn-soft: #fcf0d8;
-  --danger: #b0222f;
-  --danger-soft: #fce6e8;
+  --brand-soft: #efeaff;
+  --accent: #0891b2;
+  --banner: #ffffff;
+  --banner-deep: #e2e1ef;
+  --gold: #9a5b00;
+  --gold-bright: #ffb020;
+  --gold-deep: #c77c00;
+  --gold-soft: #fff3d9;
+  --common: #0f8a6a;
+  --common-soft: #dcf5ec;
+  --rare: #2563eb;
+  --rare-soft: #e3ecfe;
+  --epic: #7c3aed;
+  --epic-soft: #f0e8fe;
+  --ok: #15803d;
+  --ok-soft: #dcf5e4;
+  --warn: #a15c07;
+  --warn-soft: #fef3d7;
+  --danger: #dc2626;
+  --danger-soft: #fde6e6;
+  --glow: rgb(109 74 255 / 0.18);
 }
-
 @media (prefers-color-scheme: dark) {
-  :root {
-    --canvas: #13111a;
-    --surface: #1e1a28;
-    --sunken: #181521;
-    --ink: #efebf7;
-    --muted: #aaa3ba;
-    --line: #342d44;
-    --edge: #0b0910;
-    --brand: #c94c61;
-    --brand-deep: #7e2433;
-    --brand-ink: #ffffff;
-    --brand-soft: #3a1c26;
-    --banner: #5e1621;
-    --banner-deep: #3a0b13;
-    --gold: #f0c24b;
-    --gold-bright: #ffd768;
-    --gold-deep: #9c7516;
-    --gold-soft: #3a3018;
-    --common: #45c9a0;
-    --common-soft: #15332b;
-    --rare: #6f9ff2;
-    --rare-soft: #1a2640;
-    --epic: #b28af5;
-    --epic-soft: #2b1f45;
-    --ok: #74c98f;
-    --ok-soft: #173322;
-    --warn: #ecb45b;
-    --warn-soft: #3a2c13;
-    --danger: #f2848f;
-    --danger-soft: #3e1a20;
-    color-scheme: dark;
+  :root:not([data-theme="light"]) {
+    --canvas: #0a0b14;
+  --surface: #131527;
+  --sunken: #0f1120;
+  --ink: #ecebff;
+  --muted: #9a99b8;
+  --line: #24273f;
+  --edge: #1b1d33;
+  --brand: #8b6cff;
+  --brand-deep: #6d4aff;
+  --brand-ink: #ffffff;
+  --brand-soft: #221c46;
+  --accent: #22d3ee;
+  --banner: #0a0b14;
+  --banner-deep: #24273f;
+  --gold: #ffc04d;
+  --gold-bright: #ffb020;
+  --gold-deep: #c77c00;
+  --gold-soft: #2d2412;
+  --common: #34d399;
+  --common-soft: #0f2e26;
+  --rare: #60a5fa;
+  --rare-soft: #15233f;
+  --epic: #c084fc;
+  --epic-soft: #2a1a45;
+  --ok: #4ade80;
+  --ok-soft: #10301d;
+  --warn: #fbbf24;
+  --warn-soft: #33270c;
+  --danger: #f87171;
+  --danger-soft: #3a1518;
+  --glow: rgb(139 108 255 / 0.35);
+  color-scheme: dark;
   }
+}
+:root[data-theme="dark"] {
+  --canvas: #0a0b14;
+  --surface: #131527;
+  --sunken: #0f1120;
+  --ink: #ecebff;
+  --muted: #9a99b8;
+  --line: #24273f;
+  --edge: #1b1d33;
+  --brand: #8b6cff;
+  --brand-deep: #6d4aff;
+  --brand-ink: #ffffff;
+  --brand-soft: #221c46;
+  --accent: #22d3ee;
+  --banner: #0a0b14;
+  --banner-deep: #24273f;
+  --gold: #ffc04d;
+  --gold-bright: #ffb020;
+  --gold-deep: #c77c00;
+  --gold-soft: #2d2412;
+  --common: #34d399;
+  --common-soft: #0f2e26;
+  --rare: #60a5fa;
+  --rare-soft: #15233f;
+  --epic: #c084fc;
+  --epic-soft: #2a1a45;
+  --ok: #4ade80;
+  --ok-soft: #10301d;
+  --warn: #fbbf24;
+  --warn-soft: #33270c;
+  --danger: #f87171;
+  --danger-soft: #3a1518;
+  --glow: rgb(139 108 255 / 0.35);
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -81,6 +119,7 @@
   --color-brand-deep: var(--brand-deep);
   --color-brand-ink: var(--brand-ink);
   --color-brand-soft: var(--brand-soft);
+  --color-accent: var(--accent);
   --color-banner: var(--banner);
   --color-banner-deep: var(--banner-deep);
   --color-gold: var(--gold);
@@ -99,31 +138,33 @@
   --color-warn-soft: var(--warn-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
-  --font-sans: "Atkinson Hyperlegible", system-ui, sans-serif;
-  --font-display: "Cinzel Variable", "Cinzel", Georgia, serif;
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
 }
 
 body {
   background-color: var(--canvas);
-  /*Faint diagonal weave: reads as cloth or stone up close, invisible at a glance*/
-  background-image: repeating-linear-gradient(45deg, color-mix(in srgb, var(--line) 22%, transparent) 0 1px, transparent 1px 14px);
+  /*Two soft lights in the corners, violet and cyan, fixed so they stay put while scrolling*/
+  background-image:
+    radial-gradient(900px 520px at 12% -10%, color-mix(in srgb, var(--brand) 16%, transparent), transparent 70%),
+    radial-gradient(720px 420px at 100% 0%, color-mix(in srgb, var(--accent) 11%, transparent), transparent 70%);
+  background-attachment: fixed;
   color: var(--ink);
   font-family: var(--font-sans);
   font-size: 1rem;
   line-height: 1.55;
 }
 
-/*Cinzel is capitals only, so it gets a little air between letters instead of the usual tightening*/
 h1, h2, h3 {
   font-family: var(--font-display);
   line-height: 1.15;
-  letter-spacing: 0.015em;
+  letter-spacing: -0.02em;
 }
 
 /*NFR-07: always-visible keyboard focus*/
 :focus-visible {
-  outline: 3px solid var(--gold);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
   border-radius: 4px;
 }
@@ -133,38 +174,42 @@ h1, h2, h3 {
 }
 
 /*Tailwind v4: @utility (not @layer) so these can be composed with @apply.
-  Game feel comes from a thick bottom edge that a button "presses" into when clicked.*/
+  Buttons sink 1px when pressed; the primary one glows like a lit rune.*/
 @utility btn {
-  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border-b-4 px-4 font-display font-bold tracking-[0.02em] transition-[transform,border-width,filter] duration-75 active:translate-y-0.5 active:border-b-2 disabled:cursor-not-allowed disabled:opacity-60;
+  @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 font-semibold transition-[transform,filter,box-shadow,background-color,border-color] duration-100 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60;
 }
 @utility btn-primary {
-  @apply btn border-brand-deep bg-brand text-brand-ink hover:brightness-110;
+  @apply btn text-brand-ink hover:brightness-110;
+  background-image: linear-gradient(135deg, var(--brand-deep), #4f6bff);
+  box-shadow: 0 6px 20px -8px var(--brand-deep), inset 0 1px 0 rgb(255 255 255 / 0.18);
 }
 @utility btn-gold {
-  @apply btn border-gold-deep bg-gold-bright text-[#2b1d00] hover:brightness-105;
+  @apply btn text-[#241500] hover:brightness-105;
+  background-image: linear-gradient(135deg, #ffcc4d, #ff9d00);
+  box-shadow: 0 6px 20px -8px #ff9d00, inset 0 1px 0 rgb(255 255 255 / 0.35);
 }
 @utility btn-ghost {
-  @apply btn border-2 border-b-4 border-line border-b-edge bg-surface text-ink hover:border-brand active:border-b-2;
+  @apply btn border border-line bg-surface text-ink hover:border-brand hover:bg-brand-soft;
 }
 @utility btn-sm {
   @apply min-h-9 px-3 text-sm;
 }
 @utility field-label {
-  @apply mb-1 block text-sm font-bold;
+  @apply mb-1 block text-sm font-semibold;
 }
 @utility field {
-  @apply block min-h-11 w-full rounded-xl border-2 border-line bg-sunken px-3 py-2 text-ink placeholder:text-muted/70 focus:border-brand focus:bg-surface;
+  @apply block min-h-11 w-full rounded-xl border border-line bg-sunken px-3 py-2 text-ink placeholder:text-muted/70 focus:border-brand focus:bg-surface;
 }
 @utility panel {
-  @apply rounded-2xl border-2 border-b-4 border-line border-b-edge bg-surface;
+  @apply rounded-2xl border border-line bg-surface;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 10px 30px -18px var(--glow);
 }
-/*Game numbers (XP, counts, timers) in the display face: heavy enough to read at a glance and
-  in the same family as the headings, so numbers and titles feel like one game*/
+/*Game numbers (XP, counts, timers): heavy, even-width digits that line up in columns*/
 @utility font-pixel {
   font-family: var(--font-display);
   font-weight: 700;
   font-variant-numeric: lining-nums tabular-nums;
-  letter-spacing: 0.02em;
+  letter-spacing: -0.01em;
 }
 
 /*Ligatures would draw C's -> as an arrow, which misleads students reading pointer code*/
@@ -245,20 +290,19 @@ code, pre, .font-mono {
 /*Speech bubble for Bit; the tail points down-left toward him*/
 @utility speech {
   background: var(--surface);
-  border: 2px solid var(--line);
-  border-bottom-width: 4px;
+  border: 1px solid var(--line);
   border-radius: 16px;
   padding: 0.6rem 0.85rem;
   &::before {
     content: "";
     position: absolute;
-    left: -9px;
+    left: -8px;
     bottom: 14px;
     width: 16px;
     height: 16px;
     background: var(--surface);
-    border-left: 2px solid var(--line);
-    border-bottom: 2px solid var(--line);
+    border-left: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
     transform: rotate(45deg) skew(8deg, 8deg);
   }
 }
@@ -276,8 +320,9 @@ code, pre, .font-mono {
 .code-editor .line { display: inline-block; min-width: 100%; }
 .code-editor .line::before { counter-increment: line; content: counter(line); display: inline-block; width: 3rem; padding-right: 1rem; margin-right: 0.75rem; text-align: right; color: var(--muted); opacity: 0.7; border-right: 2px solid var(--line); user-select: none; }
 @media (prefers-color-scheme: dark) {
-  .code-editor .shiki, .code-editor .shiki span { color: var(--shiki-dark) !important; }
+  :root:not([data-theme="light"]) .code-editor .shiki, :root:not([data-theme="light"]) .code-editor .shiki span { color: var(--shiki-dark) !important; }
 }
+:root[data-theme="dark"] .code-editor .shiki, :root[data-theme="dark"] .code-editor .shiki span { color: var(--shiki-dark) !important; }
 
 /*RPG text effects. Each one ends on plain readable text, and reduced motion skips straight to it.*/
 @keyframes xp-pop {
@@ -312,7 +357,7 @@ code, pre, .font-mono {
   text-shadow: 0 2px 0 var(--gold-deep), 0 0 10px rgb(255 200 60 / 0.55);
   letter-spacing: 0.02em;
 }
-.caret { display: inline-block; margin-left: 0.25em; font-size: 0.75em; color: var(--brand); }
+.caret { display: inline-block; margin-left: 0.25em; font-size: 0.75em; color: var(--accent); }
 
 @media (prefers-reduced-motion: no-preference) {
   .anim-xp { transform-origin: 30% 100%; animation: xp-pop 1.9s cubic-bezier(0.2, 0.8, 0.3, 1) 250ms both; }
@@ -351,3 +396,15 @@ code, pre, .font-mono {
   .boss-idle { animation: boss-bob 2.6s ease-in-out infinite; }
   .boss-hit { animation: boss-shake 700ms ease-out 200ms both; }
 }
+
+/*Pixel sprites: crisp squares at any size, with a soft neon glow*/
+.px { image-rendering: pixelated; shape-rendering: crispEdges; overflow: visible; }
+.glow-cyan { filter: drop-shadow(0 0 6px rgb(34 211 238 / 0.55)); }
+.glow-violet { filter: drop-shadow(0 0 9px rgb(167 139 250 / 0.75)); }
+.glow-red { filter: drop-shadow(0 0 10px rgb(225 29 72 / 0.5)); }
+.boss-defeated { filter: grayscale(1) brightness(0.55); }
+
+/*Boss code: lines are clickable to fill in the strike form*/
+.code-editor.pickable .line { cursor: pointer; }
+.code-editor.pickable .line:hover { background: color-mix(in srgb, var(--brand) 10%, transparent); }
+.code-editor .line.line-picked { background: color-mix(in srgb, var(--accent) 18%, transparent); box-shadow: inset 3px 0 0 var(--accent); }

@@ -22,7 +22,7 @@ export function RewardBurst({ title, message, xpGained, xpAfter, badges = [], su
   const fromPct = rankedUp ? 0 : before.pct;
 
   return (
-    <section role="status" className="panel anim-pop relative overflow-hidden border-gold border-b-gold-deep">
+    <section role="status" className="panel anim-pop relative overflow-hidden border-gold">
       {rankedUp && <span aria-hidden className="gold-flash" />}
       <div className="relative flex flex-wrap items-center gap-4 p-5" style={{ backgroundImage: "radial-gradient(circle at 100% 0%, var(--gold-soft), transparent 60%)" }}>
         <div className="relative">
@@ -36,16 +36,16 @@ export function RewardBurst({ title, message, xpGained, xpAfter, badges = [], su
         </div>
         <div className="min-w-56 flex-1">
           {rankedUp ? (
-            <p className="font-display text-2xl font-extrabold leading-tight text-gold-deep">
+            <p className="font-display text-2xl font-bold leading-tight text-gold-deep">
               <LetterDrop text={`Rank up: ${after.label}!`} />
             </p>
           ) : (
-            <p className="font-display text-2xl font-extrabold leading-tight">{title}</p>
+            <p className="font-display text-2xl font-bold leading-tight">{title}</p>
           )}
           {rankedUp && <p className="text-muted">{title}</p>}
           {message && <p className="mt-0.5">{message}</p>}
           <div className="mt-3 flex items-center gap-3">
-            <div className="anim-shine relative h-4 flex-1 overflow-hidden rounded-full border-2 border-gold-deep bg-black/20">
+            <div className="anim-shine relative h-4 flex-1 overflow-hidden rounded-full border border-gold-deep bg-black/20">
               <div className="anim-fill h-full bg-gold-bright" style={{ width: `${after.pct}%`, ["--from" as string]: `${fromPct}%` }} />
             </div>
             <span className="font-pixel text-lg text-gold">{xpGained > 0 ? `+${xpGained} XP` : "No XP"}</span>
@@ -54,7 +54,7 @@ export function RewardBurst({ title, message, xpGained, xpAfter, badges = [], su
         </div>
         {!summoned && <Bit pose="cheer" size={56} className="hidden sm:block" />}
         {summoned && (
-          <div className="flex items-center gap-2 rounded-xl border-2 border-line bg-surface px-3 py-2">
+          <div className="flex items-center gap-2 rounded-xl border border-line bg-surface px-3 py-2">
             <Crest id={summoned.id} name={summoned.name} size={36} />
             <span className="leading-tight">
               <span className="block text-sm text-muted">Reviewer summoned</span>
@@ -67,7 +67,7 @@ export function RewardBurst({ title, message, xpGained, xpAfter, badges = [], su
         <div className="flex flex-wrap items-center gap-2 border-t-2 border-gold/40 bg-gold-soft px-5 py-3">
           <span className="font-bold">Badge earned:</span>
           {badges.map((b) => (
-            <span key={b} className="anim-pop rounded-full border-2 border-gold-deep bg-gold-bright px-3 py-0.5 text-sm font-bold text-[#2b1d00]">{b}</span>
+            <span key={b} className="anim-pop rounded-full border border-gold-deep bg-gold-bright px-3 py-0.5 text-sm font-bold text-[#2b1d00]">{b}</span>
           ))}
         </div>
       )}

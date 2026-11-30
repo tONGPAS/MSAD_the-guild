@@ -26,7 +26,7 @@ export function CommendForm({ studentId, name }: { studentId: string; name: stri
           {COMMEND_XP.map((x, i) => (
             <label key={x} className="cursor-pointer">
               <input type="radio" name="xp" value={x} defaultChecked={i === 0} className="peer sr-only" />
-              <span className="font-pixel block rounded-xl border-2 border-b-4 border-line bg-surface px-4 py-1 text-lg peer-checked:border-gold peer-checked:bg-gold-soft peer-checked:text-gold peer-focus-visible:outline-3 peer-focus-visible:outline-gold">+{x}</span>
+              <span className="font-pixel block rounded-xl border border-line bg-surface px-4 py-1 text-lg peer-checked:border-gold peer-checked:bg-gold-soft peer-checked:text-gold peer-focus-visible:outline-3 peer-focus-visible:outline-accent">+{x}</span>
             </label>
           ))}
         </div>

@@ -44,7 +44,7 @@ export default async function TrainingLevel({ params, searchParams }: PageProps<
         <section className="panel anim-pop flex flex-wrap items-end gap-4 p-5" style={{ backgroundImage: "radial-gradient(circle at 0% 0%, var(--gold-soft), transparent 60%)" }}>
           <Bit pose={n === total ? "cheer" : n > 0 ? "idle" : "think"} size={110} />
           <div className="min-w-56 flex-1">
-            <p className="font-display text-2xl font-extrabold">{verdict}</p>
+            <p className="font-display text-2xl font-bold">{verdict}</p>
             <p className="font-pixel mt-1 text-2xl text-gold">{n}/{total} {what}{total === 1 ? "" : "s"}</p>
             <p className="text-muted">
               You wrote {words} words. {words >= WORD_GOAL ? "That's the kind of detail that helps." : `Real reviews aim for ${WORD_GOAL} or more, so say why it matters and how to fix it.`}
@@ -94,7 +94,7 @@ export default async function TrainingLevel({ params, searchParams }: PageProps<
           <QuestBrief context={level.context} notes={level.notes} by="Bit" />
           <CodeView link={null} prTitle={null} prSize={null} snippet={level.snippet} image={null} language="c" />
         </div>
-        <ReviewForm submit={submitTraining.bind(null, level.n)} />
+        <ReviewForm submit={submitTraining.bind(null, level.n)} draftKey={`training-${level.n}`} />
       </div>
     </div>
   );

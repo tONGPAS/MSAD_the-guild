@@ -25,8 +25,8 @@ export default async function ReviewChecksPage({ searchParams }: PageProps<"/fac
         </p>
       </div>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Show">
-        <Link href="/faculty/reviews" aria-current={!all ? "page" : undefined} className={`btn-sm rounded-full border-2 font-bold ${!all ? "border-brand bg-brand-soft text-brand" : "border-line bg-surface"}`}>Not checked yet</Link>
-        <Link href="/faculty/reviews?show=all" aria-current={all ? "page" : undefined} className={`btn-sm rounded-full border-2 font-bold ${all ? "border-brand bg-brand-soft text-brand" : "border-line bg-surface"}`}>All reviews</Link>
+        <Link href="/faculty/reviews" aria-current={!all ? "page" : undefined} className={`btn-sm rounded-full border font-bold ${!all ? "border-brand bg-brand-soft text-brand" : "border-line bg-surface"}`}>Not checked yet</Link>
+        <Link href="/faculty/reviews?show=all" aria-current={all ? "page" : undefined} className={`btn-sm rounded-full border font-bold ${all ? "border-brand bg-brand-soft text-brand" : "border-line bg-surface"}`}>All reviews</Link>
       </div>
       {rows.length === 0 ? (
         <BitSays lines={[all ? "No peer reviews yet. They show up here as soon as students start reviewing." : "Every review has your seal. The Guild is in good hands!"]} pose={all ? "sleep" : "cheer"} size={64} />

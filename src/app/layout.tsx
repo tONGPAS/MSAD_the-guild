@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import "@fontsource/atkinson-hyperlegible/400.css";
-import "@fontsource/atkinson-hyperlegible/700.css";
-import "@fontsource-variable/cinzel";
+import "@fontsource-variable/inter";
+import "@fontsource-variable/space-grotesk";
 import "@fontsource-variable/jetbrains-mono";
 import "./globals.css";
 
@@ -12,7 +11,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="h-full antialiased">
+    <html lang="en" className="h-full antialiased" suppressHydrationWarning>
+      <head>
+        {/*Apply the saved light/dark choice before first paint, so the page never flashes the other theme*/}
+        <script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem("guild-theme");if(t==="light"||t==="dark")document.documentElement.dataset.theme=t}catch(e){}` }} />
+      </head>
       <body className="flex min-h-full flex-col">{children}</body>
     </html>
   );

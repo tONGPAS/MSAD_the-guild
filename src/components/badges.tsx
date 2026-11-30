@@ -10,7 +10,7 @@ const STATUS: Record<QuestStatus, { label: string; cls: string; dot: string }> =
 export function StatusTag({ status }: { status: QuestStatus }) {
   const s = STATUS[status];
   return (
-    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border-2 px-2.5 py-0.5 text-sm font-bold ${s.cls}`}>
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-sm font-bold ${s.cls}`}>
       <span aria-hidden className={`h-2 w-2 rounded-full ${s.dot}`} />
       {s.label}
     </span>

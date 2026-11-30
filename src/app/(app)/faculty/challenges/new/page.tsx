@@ -61,7 +61,7 @@ export default async function NewChallenge({ searchParams }: PageProps<"/faculty
             {TEMPLATES.filter(g.pick).map((t) => (
               <Link key={t.key} href={`/faculty/challenges/new?template=${t.key}`} className="panel flex flex-col gap-1.5 p-4 transition-transform hover:-translate-y-0.5 motion-reduce:hover:translate-y-0">
                 <span className="flex items-center justify-between gap-2">
-                  <span className="font-display text-lg font-extrabold">{t.title}</span>
+                  <span className="font-display text-lg font-bold">{t.title}</span>
                   <span className="font-pixel text-lg text-gold">+{t.xpReward}</span>
                 </span>
                 <span className="line-clamp-3 text-sm text-muted">{t.description}</span>

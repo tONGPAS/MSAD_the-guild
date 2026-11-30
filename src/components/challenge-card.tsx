@@ -21,7 +21,7 @@ export function timeLeft(ms: number) {
 export function ProgressBar({ value, max, gold }: { value: number; max: number; gold?: boolean }) {
   const pct = Math.min(100, Math.round((value / Math.max(1, max)) * 100));
   return (
-    <div className="relative h-4 overflow-hidden rounded-full border-2 border-line bg-sunken" role="progressbar" aria-valuenow={Math.min(value, max)} aria-valuemin={0} aria-valuemax={max}>
+    <div className="relative h-4 overflow-hidden rounded-full border border-line bg-sunken" role="progressbar" aria-valuenow={Math.min(value, max)} aria-valuemin={0} aria-valuemax={max}>
       <div className={`xp-fill h-full ${gold ? "bg-gold-bright" : "bg-brand"}`} style={{ width: `${pct}%` }} />
     </div>
   );
@@ -42,15 +42,15 @@ export function ChallengeCard({ c, href, faculty }: { c: ChallengeView; href: st
       </div>
       {boss ? (
         <div className="flex items-center gap-3">
-          <BossSprite size={64} mood={c.bossFound >= c.bossTotal ? "defeated" : "idle"} hp={c.bossTotal ? (c.bossTotal - c.bossFound) / c.bossTotal : 1} />
+          <BossSprite size={64} mood={c.bossFound >= c.bossTotal ? "defeated" : "idle"} name={c.title} />
           <div className="min-w-0">
-            <p className="font-display text-xl leading-tight font-extrabold">{c.title}</p>
+            <p className="font-display text-xl leading-tight font-bold">{c.title}</p>
             <p className="line-clamp-2 text-muted">{c.description}</p>
           </div>
         </div>
       ) : (
         <>
-          <p className="font-display text-xl leading-tight font-extrabold">{c.title}</p>
+          <p className="font-display text-xl leading-tight font-bold">{c.title}</p>
           <p className="line-clamp-2 text-muted">{c.description}</p>
         </>
       )}

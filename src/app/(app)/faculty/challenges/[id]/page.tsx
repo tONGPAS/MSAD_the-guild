@@ -7,6 +7,7 @@ import { challengeEntries, quests, users } from "@/db/schema";
 import { requireUser } from "@/modules/auth/session";
 import { bossState, challengeViews, metricByUser } from "@/modules/challenges/service";
 import { BossHp, BossSprite } from "@/components/boss";
+import { AutoRefresh } from "@/components/auto-refresh";
 import { bossHits } from "@/db/schema";
 import { endChallenge } from "@/modules/challenges/actions";
 import { KIND_LABEL, METRICS } from "@/modules/challenges/templates";
@@ -93,8 +94,9 @@ export default async function FacultyChallenge({ params, searchParams }: PagePro
 
       {boss && c.code && (
         <>
+          {c.state === "active" && !boss.defeated && <AutoRefresh every={10_000} />}
           <section className="panel flex flex-wrap items-center gap-5 p-4">
-            <BossSprite size={96} mood={boss.defeated ? "defeated" : "idle"} hp={boss.total ? (boss.total - boss.found.length) / boss.total : 1} />
+            <BossSprite size={96} mood={boss.defeated ? "defeated" : "idle"} name={c.title} />
             <div className="min-w-56 flex-1"><BossHp total={boss.total} found={boss.found.length} /></div>
           </section>
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">

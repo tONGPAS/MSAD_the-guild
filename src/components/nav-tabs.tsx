@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 
 export type NavItem = { href: string; label: string; count?: number };
 
-//Tabs like a game menu: the current screen is lifted onto the page colour
+//Pill tabs: the current screen glows in the guild violet
 export function NavTabs({ items }: { items: NavItem[] }) {
   const path = usePathname();
   //Longest matching prefix wins, so /quests/new lights "New quest", not "My quests"
@@ -13,7 +13,7 @@ export function NavTabs({ items }: { items: NavItem[] }) {
     .filter((n) => path === n.href || path.startsWith(n.href + "/"))
     .sort((a, b) => b.href.length - a.href.length)[0]?.href;
   return (
-    <nav aria-label="Main" className="flex flex-wrap gap-1">
+    <nav aria-label="Main" className="-mx-1 flex gap-1 overflow-x-auto pb-2">
       {items.map((n) => {
         const on = n.href === active;
         return (
@@ -21,13 +21,13 @@ export function NavTabs({ items }: { items: NavItem[] }) {
             key={n.href}
             href={n.href}
             aria-current={on ? "page" : undefined}
-            className={`relative -mb-[3px] rounded-t-lg border-x-2 border-t-2 px-3 py-2 text-sm font-bold sm:text-base ${
-              on ? "border-gold-bright bg-canvas text-ink" : "border-transparent text-white/85 hover:bg-white/10 hover:text-white"
+            className={`relative shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-sm font-semibold transition-colors sm:text-[0.95rem] ${
+              on ? "bg-brand-soft text-brand shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--brand)_35%,transparent)]" : "text-muted hover:bg-sunken hover:text-ink"
             }`}
           >
             {n.label}
             {!!n.count && (
-              <span className="font-pixel ml-1.5 inline-block min-w-6 rounded-full bg-gold-bright px-1.5 text-center text-sm text-[#2b1d00]" aria-label={`${n.count} waiting`}>
+              <span className="font-pixel ml-1.5 inline-block min-w-6 rounded-full bg-gold-bright px-1.5 text-center text-xs leading-5 text-[#241500]" aria-label={`${n.count} waiting`}>
                 {n.count}
               </span>
             )}

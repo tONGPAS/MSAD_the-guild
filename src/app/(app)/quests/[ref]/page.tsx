@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/modules/auth/session";
-import { getQuestForViewer } from "@/modules/quests/service";
+import { getQuestForViewer, myAssignments } from "@/modules/quests/service";
 import { attachmentUrl } from "@/modules/quests/storage";
 import { getChallenge } from "@/modules/challenges/service";
 import { giveCoin, rateReview, replyToIssue, resolveQuest } from "@/modules/reviews/actions";
@@ -44,6 +44,7 @@ export default async function QuestPage({ params, searchParams }: PageProps<"/qu
   const challenge = q.challengeId ? await getChallenge(q.challengeId) : null;
   const openMentor = q.mentorRequests.find((m) => m.status !== "RESOLVED");
   const earned = sp.submitted || sp.reviewed || sp.resolved ? await justEarnedBadges(db, user.id) : [];
+  const nextQuest = sp.reviewed ? (await myAssignments(user.id)).find((x) => x.status === "IN_REVIEW") ?? null : null;
   const stale = isStale(q.status, q.assignedAt);
   const history = [
     ...q.statusLogs.map((s) => ({
@@ -89,6 +90,19 @@ export default async function QuestPage({ params, searchParams }: PageProps<"/qu
       {sp.reviewed && (
         <RewardBurst title="Review delivered!" message="Your classmate has been notified. Thanks for helping them level up." xpGained={XP.COMPLETE_REVIEW} xpAfter={user.xpTotal} badges={earned} />
       )}
+      {sp.reviewed && (
+        nextQuest ? (
+          <Link href={`/quests/${nextQuest.refNo}/review`} className="panel group flex flex-wrap items-center gap-3 p-4 hover:border-brand">
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm text-muted">Next quest to review</span>
+              <span className="block truncate font-bold">{nextQuest.title}</span>
+            </span>
+            <span className="btn-primary btn-sm">Review it now →</span>
+          </Link>
+        ) : (
+          <p className="panel p-4 text-muted">That was your last assigned review. You&apos;re all caught up!</p>
+        )
+      )}
       {sp.resolved && (
         <RewardBurst
           title="Quest complete!"
@@ -105,7 +119,7 @@ export default async function QuestPage({ params, searchParams }: PageProps<"/qu
         {challenge && (
           <p className="mb-1 inline-flex items-center gap-1.5 rounded-full bg-rare-soft px-2.5 py-0.5 text-sm font-bold text-rare">Answer to the challenge: {challenge.title}</p>
         )}
-        <h1 className="mb-3 text-3xl font-extrabold">{q.title}</h1>
+        <h1 className="mb-3 text-3xl font-bold">{q.title}</h1>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
           <StatusTag status={q.status} />
           <DifficultyTag level={q.difficulty} />
@@ -124,7 +138,7 @@ export default async function QuestPage({ params, searchParams }: PageProps<"/qu
       </header>
 
       {openMentor && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-gold bg-gold-soft p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gold bg-gold-soft p-4">
           <p>
             {openMentor.status === "PENDING"
               ? <><strong>Mentor review requested.</strong> Waiting for a faculty member to pick it up.</>
@@ -138,7 +152,7 @@ export default async function QuestPage({ params, searchParams }: PageProps<"/qu
       )}
 
       {isReviewer && q.status === "IN_REVIEW" && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-warn/40 bg-warn-soft p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warn/40 bg-warn-soft p-4">
           <p className="text-warn"><strong>This quest is waiting for your review.</strong></p>
           <Link href={`/quests/${q.refNo}/review`} className="btn-primary">Write your review</Link>
         </div>
@@ -193,7 +207,7 @@ export default async function QuestPage({ params, searchParams }: PageProps<"/qu
                   )}
                   {isSubmitter && !r.isMentor && !r.coinCommentId && c.authorId === r.reviewer.id && (
                     <form action={giveCoin.bind(null, q.id, r.id, c.id)} className="mt-2">
-                      <button className="inline-flex items-center gap-1.5 rounded-full border-2 border-gold/60 px-2.5 py-0.5 text-sm font-bold text-gold hover:bg-gold-soft" title="Give one coin per review to the comment that helped most. The reviewer earns 5 XP.">
+                      <button className="inline-flex items-center gap-1.5 rounded-full border border-gold/60 px-2.5 py-0.5 text-sm font-bold text-gold hover:bg-gold-soft" title="Give one coin per review to the comment that helped most. The reviewer earns 5 XP.">
                         <Coin size={16} /> Give a coin
                       </button>
                     </form>
@@ -235,7 +249,7 @@ export default async function QuestPage({ params, searchParams }: PageProps<"/qu
       {isSubmitter && !openMentor && (q.status === "IN_REVIEW" || q.status === "COMPLETED") && <MentorRequestForm questId={q.id} />}
 
       {isSubmitter && q.status === "COMPLETED" && !openMentor && (
-        <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-brand/30 bg-brand-soft p-5">
+        <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-brand/30 bg-brand-soft p-5">
           <div>
             <p className="font-bold">Done with this feedback?</p>
             <p className="text-sm text-muted">Resolve within {FAST_RESOLVE_HOURS} hours of the review for a 10 XP bonus.</p>

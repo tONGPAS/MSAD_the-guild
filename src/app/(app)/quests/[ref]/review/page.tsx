@@ -40,7 +40,7 @@ export default async function ReviewPage({ params }: PageProps<"/quests/[ref]/re
           <QuestBrief context={q.context} notes={q.notes} by={q.submitter.name} />
           <CodeView link={q.link} prTitle={q.prTitle} prSize={q.prSize} snippet={q.snippet} image={image} language={q.language} />
         </div>
-        <ReviewForm submit={submitReview.bind(null, q.id)} xp={XP.COMPLETE_REVIEW} />
+        <ReviewForm submit={submitReview.bind(null, q.id)} xp={XP.COMPLETE_REVIEW} draftKey={`review-${q.id}`} />
       </div>
     </div>
   );

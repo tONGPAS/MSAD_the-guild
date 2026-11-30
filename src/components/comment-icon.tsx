@@ -20,7 +20,7 @@ export function ScorePips({ value }: { value: number }) {
     <span className="inline-flex items-center gap-2" aria-label={`${value} out of 5`}>
       <span aria-hidden className="flex gap-1">
         {[1, 2, 3, 4, 5].map((i) => (
-          <span key={i} className={`h-3 w-3 rotate-45 rounded-[2px] border-2 ${i <= value ? "border-gold-deep bg-gold-bright" : "border-line bg-sunken"}`} />
+          <span key={i} className={`h-3 w-3 rotate-45 rounded-[2px] border ${i <= value ? "border-gold-deep bg-gold-bright" : "border-line bg-sunken"}`} />
         ))}
       </span>
       <span className="font-pixel text-lg">{value}</span>

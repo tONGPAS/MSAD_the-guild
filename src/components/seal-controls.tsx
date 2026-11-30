@@ -14,7 +14,7 @@ export function SealControls({ questId, commentId }: { questId: string; commentI
   const error = endorse.error ?? correct.error;
   if (endorse.done || correct.done) return null;
   return (
-    <div className="mt-3 rounded-xl border-2 border-dashed border-gold/50 bg-gold-soft/40 p-3">
+    <div className="mt-3 rounded-xl border border-dashed border-gold/50 bg-gold-soft/40 p-3">
       <p className="mb-2 flex items-center gap-1.5 text-sm font-bold text-gold"><SealIcon size={16} /> Guild Master&apos;s Seal</p>
       {error && <p role="alert" className="mb-2 rounded-xl bg-danger-soft p-2 text-sm text-danger">{error}</p>}
       {!open ? (

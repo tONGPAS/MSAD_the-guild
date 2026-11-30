@@ -139,7 +139,7 @@ with sync_playwright() as p:
         pg.goto(f"{BASE}/challenges/{cid or boss}"); pg.wait_for_load_state("networkidle")
         pg.fill("#line", str(line)); pg.fill("#body", text); pg.click("text=Strike!")
         if lands: pg.wait_for_url("**strike=*")
-        else: pg.wait_for_selector("[role=alert]")
+        else: pg.wait_for_selector("form [role=alert]")
         pg.wait_for_load_state("networkidle")
 
     strike(amy, 14, "too short", lands=False)

@@ -9,7 +9,7 @@ export function GuildGrowth({ g, compact, noBit }: { g: Awaited<ReturnType<typeo
       {!noBit && <Bit stage={g.stage} pose={g.stage === 3 ? "cheer" : "idle"} size={compact ? 70 : 92} />}
       <div className="min-w-48 flex-1">
         <p className="font-pixel text-sm text-muted">GUILD BIT · STAGE {g.stage + 1} OF 4</p>
-        <p className="font-display text-xl font-extrabold">{g.name}</p>
+        <p className="font-display text-xl font-bold">{g.name}</p>
         {g.next ? (
           <>
             <p className="mb-1.5 text-sm text-muted">Bit grows into a {g.next.name} when the Guild finishes {g.next.at} peer reviews. {g.next.at - g.reviews} to go!</p>

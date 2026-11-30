@@ -35,7 +35,7 @@ export function NewQuestForm({ attachments, xpLeftToday, challenge }: { attachme
             {LANGS.map(([v, label]) => (
               <label key={v} className="cursor-pointer">
                 <input type="radio" name="language" value={v} defaultChecked={(f?.language ?? "c") === v} className="peer sr-only" />
-                <span className="block rounded-xl border-2 border-b-4 border-line border-b-edge bg-surface px-4 py-1.5 font-mono font-bold peer-checked:border-brand peer-checked:bg-brand-soft peer-checked:text-brand peer-focus-visible:outline-3 peer-focus-visible:outline-gold">{label}</span>
+                <span className="block rounded-xl border border-line bg-surface px-4 py-1.5 font-mono font-bold peer-checked:border-brand peer-checked:bg-brand-soft peer-checked:text-brand peer-focus-visible:outline-3 peer-focus-visible:outline-accent">{label}</span>
               </label>
             ))}
             <span className="text-sm text-muted">The Guild reviews C and C++ during the pilot.</span>
@@ -54,7 +54,7 @@ export function NewQuestForm({ attachments, xpLeftToday, challenge }: { attachme
 
       {/*Reviews of code with no context come out vague; a sentence of intent makes them specific*/}
       <fieldset className="panel space-y-4 p-6 lg:col-start-1">
-        <legend className="flex items-center gap-2 px-1 font-display text-lg font-extrabold">
+        <legend className="flex items-center gap-2 px-1 font-display text-lg font-bold">
           <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden>
             <path d="M5 3 H15 A3 3 0 0 1 18 6 V17 A2 2 0 0 0 20 19 H8 A3 3 0 0 1 5 16 Z" fill="var(--gold-soft)" stroke="var(--gold-deep)" strokeWidth="1.6" />
             <path d="M8 8 H15 M8 11 H15 M8 14 H12" stroke="var(--gold-deep)" strokeWidth="1.6" strokeLinecap="round" />
@@ -91,9 +91,9 @@ export function NewQuestForm({ attachments, xpLeftToday, challenge }: { attachme
             {LEVELS.map((l) => (
               <label key={l.v} className="cursor-pointer">
                 <input type="radio" name="difficulty" value={l.v} defaultChecked={(f?.difficulty ?? "MEDIUM") === l.v} className="peer sr-only" />
-                <span className={`flex flex-col items-center gap-1 rounded-xl border-2 border-b-4 border-line border-b-edge bg-surface px-1 py-3 transition-transform peer-checked:-translate-y-0.5 peer-focus-visible:outline-3 peer-focus-visible:outline-gold motion-reduce:transition-none ${PICKED[l.v]}`}>
+                <span className={`flex flex-col items-center gap-1 rounded-xl border border-line bg-surface px-1 py-3 transition-transform peer-checked:-translate-y-0.5 peer-focus-visible:outline-3 peer-focus-visible:outline-accent motion-reduce:transition-none ${PICKED[l.v]}`}>
                   <Gem level={l.v} size={26} />
-                  <span className={`text-sm font-extrabold ${l.text}`}>{l.rarity}</span>
+                  <span className={`text-sm font-bold ${l.text}`}>{l.rarity}</span>
                   <span className="text-sm text-muted">{l.diff}</span>
                 </span>
               </label>

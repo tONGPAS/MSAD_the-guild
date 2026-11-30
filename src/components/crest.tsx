@@ -1,3 +1,6 @@
+import { SHIELD } from "@/lib/sprites";
+import { Pixels } from "./pixels";
+
 //A shield per person, so people are recognisable at a glance (the person-to-person part of the Guild).
 //Colour comes from the id, so it never changes, and only uses theme tokens so it works in light and dark.
 const TINCTURES = ["var(--brand)", "var(--rare)", "var(--epic)", "var(--common)", "var(--gold)"];
@@ -13,13 +16,14 @@ export function initials(name: string) {
   return ((parts[0]?.[0] ?? "?") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
 }
 
+//A pixel heraldic shield in the person's colour, with their initials on it. Your own gets a gold rim.
 export function Crest({ id, name, size = 40, ring }: { id: string; name: string; size?: number; ring?: boolean }) {
   const fill = TINCTURES[hash(id) % TINCTURES.length];
+  const pal = { o: ring ? "#fde047" : "#1a1236", f: fill, F: `color-mix(in srgb, ${fill} 60%, white)` };
   return (
-    <svg width={size} height={size * 1.15} viewBox="0 0 40 46" aria-hidden className="shrink-0">
-      <path d="M20 2 L37 8 V22 C37 33 29 40 20 44 C11 40 3 33 3 22 V8 Z" fill={fill} stroke={ring ? "var(--gold-bright)" : "rgb(0 0 0 / 0.25)"} strokeWidth={ring ? 3 : 2} />
-      <path d="M20 6 L33 10.5 V22 C33 30.5 27 36.5 20 40 Z" fill="rgb(255 255 255 / 0.12)" />
-      <text x="20" y="28.5" textAnchor="middle" fontSize="20" fontFamily="var(--font-pixel)" fill="#fff" style={{ letterSpacing: "0.5px" }}>
+    <svg width={size} height={(size * 16) / 14} viewBox="0 0 14 16" aria-hidden className={`px shrink-0 ${ring ? "glow-violet" : ""}`}>
+      <Pixels rows={SHIELD} pal={pal} />
+      <text x="7" y="9.6" textAnchor="middle" fontSize="6" fontWeight="700" fontFamily="var(--font-display)" fill="#fff" style={{ letterSpacing: "-0.2px", textRendering: "geometricPrecision" }}>
         {initials(name)}
       </text>
     </svg>

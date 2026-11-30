@@ -9,6 +9,7 @@ import { bossState, challengeViews } from "@/modules/challenges/service";
 import { submitChallengeReview } from "@/modules/challenges/actions";
 import { BOSS, KIND_LABEL, METRICS } from "@/modules/challenges/templates";
 import { BossHp, BossSprite } from "@/components/boss";
+import { AutoRefresh } from "@/components/auto-refresh";
 import { StrikeForm } from "@/components/strike-form";
 import { formatRef } from "@/lib/rules";
 import { CodeView } from "@/components/code-view";
@@ -65,8 +66,9 @@ export default async function ChallengePage({ params, searchParams }: PageProps<
               {strike === "dup" && <>Too late! {typeof sp.by === "string" ? sp.by : "A classmate"} already found the bug on that line. Hunt for another.</>}
             </p>
           )}
+          {active && !boss.defeated && <AutoRefresh every={10_000} />}
           <section className="panel flex flex-wrap items-center gap-5 p-4" style={boss.defeated ? { backgroundImage: "radial-gradient(circle at 10% 50%, var(--gold-soft), transparent 60%)" } : undefined}>
-            <BossSprite size={112} mood={boss.defeated ? "defeated" : strike === "hit" ? "hit" : "idle"} hp={boss.total ? (boss.total - boss.found.length) / boss.total : 1} />
+            <BossSprite size={112} mood={boss.defeated ? "defeated" : strike === "hit" ? "hit" : "idle"} name={c.title} />
             <div className="min-w-56 flex-1 space-y-2">
               <BossHp total={boss.total} found={boss.found.length} />
               <p className="text-sm text-muted">
@@ -79,7 +81,7 @@ export default async function ChallengePage({ params, searchParams }: PageProps<
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_24rem]">
             <div className="min-w-0 space-y-4">
               <QuestBrief context={c.context} notes={null} by="the Guild Master" />
-              <CodeView link={null} prTitle={null} prSize={null} snippet={c.code} image={null} language={c.language} />
+              <div data-pick-lines><CodeView link={null} prTitle={null} prSize={null} snippet={c.code} image={null} language={c.language} /></div>
             </div>
             <div className="space-y-4">
               {active && !boss.defeated && boss.myMisses < BOSS.missesAllowed ? (
@@ -116,7 +118,7 @@ export default async function ChallengePage({ params, searchParams }: PageProps<
         <section role="status" className="panel anim-pop flex items-center gap-4 border-gold p-4" style={{ backgroundImage: "radial-gradient(circle at 0% 0%, var(--gold-soft), transparent 60%)" }}>
           <Bit pose="cheer" size={72} />
           <div>
-            <p className="font-display text-xl font-extrabold">Challenge complete!</p>
+            <p className="font-display text-xl font-bold">Challenge complete!</p>
             <p className="font-pixel text-xl text-gold">+{c.xpReward} XP</p>
           </div>
         </section>
@@ -162,7 +164,7 @@ export default async function ChallengePage({ params, searchParams }: PageProps<
             <CodeView link={null} prTitle={null} prSize={null} snippet={c.code} image={null} language={c.language} />
           </div>
           {active && !c.entry ? (
-            <ReviewForm submit={submitChallengeReview.bind(null, c.id)} />
+            <ReviewForm submit={submitChallengeReview.bind(null, c.id)} draftKey={`challenge-${c.id}`} />
           ) : (
             <p className="panel h-fit p-4 text-muted">{c.entry ? "You reviewed this code. See how your classmates reviewed it below." : "This challenge has ended."}</p>
           )}

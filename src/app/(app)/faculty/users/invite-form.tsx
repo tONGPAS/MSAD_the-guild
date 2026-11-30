@@ -28,7 +28,7 @@ export function InviteForm({ origin }: { origin: string }) {
       </form>
       {state.error && <p role="alert" className="rounded-xl bg-danger-soft p-3 text-danger">{state.error}</p>}
       {state.ok && (
-        <div role="status" className="rounded-xl border-2 border-gold bg-gold-soft p-4">
+        <div role="status" className="rounded-xl border border-gold bg-gold-soft p-4">
           <p className="mb-1">Invitation created. Nothing was sent, so share this code or link with them (group chat, Messenger):</p>
           <p className="mb-2 font-mono text-xl font-bold">{state.ok}</p>
           <div className="flex flex-col gap-2 sm:flex-row">

@@ -10,7 +10,7 @@ import { Crest } from "@/components/crest";
 import { RankEmblem, XpBar } from "@/components/rank-seal";
 import { formatRef, RANKS, rankProgress } from "@/lib/rules";
 import { ago } from "@/lib/time";
-import { commendationsFor } from "@/modules/commend/service";
+import { commendationsFor, guildMasterStats } from "@/modules/commend/service";
 import { CommendForm } from "@/components/commend-form";
 import { SealIcon } from "@/components/seal-view";
 
@@ -41,7 +41,7 @@ export default async function ProfilePage({ params }: PageProps<"/guild/[id]">) 
   const tstats = (await titleStats([p.user.id])).get(p.user.id);
   //A review links only where the quest page would open for this viewer (BRL-10)
   const canOpen = (submitterId: string) => viewer.role === "FACULTY" || self || submitterId === viewer.id;
-  const commends = await commendationsFor(p.user.id);
+  const [commends, gm] = await Promise.all([commendationsFor(p.user.id), guildMasterStats(p.user.id)]);
 
   return (
     <div className="space-y-8">
@@ -49,7 +49,7 @@ export default async function ProfilePage({ params }: PageProps<"/guild/[id]">) 
       <section className="panel flex flex-wrap items-center gap-6 p-6" style={{ backgroundImage: "radial-gradient(circle at 0% 0%, var(--gold-soft), transparent 60%)" }}>
         <Crest id={p.user.id} name={p.user.name} size={80} ring />
         <div className="min-w-56 flex-1">
-          <h1 className="text-3xl font-extrabold">{p.user.name}{self && <span className="ml-2 text-lg font-normal text-muted">(you)</span>}</h1>
+          <h1 className="text-3xl font-bold">{p.user.name}{self && <span className="ml-2 text-lg font-normal text-muted">(you)</span>}</h1>
           <p className="mt-1 flex items-center gap-2">
             <RankEmblem xp={p.user.xpTotal} size={28} />
             <span className="font-bold">{prog.label}</span>
@@ -79,7 +79,7 @@ export default async function ProfilePage({ params }: PageProps<"/guild/[id]">) 
         </section>
       )}
 
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
         <Stat label="Review streak" value={p.user.streak} unit={p.user.streak === 1 ? "week" : "weeks"} />
         <Stat label="Reviews done" value={p.reviewsDone} />
         <Stat label="Quests submitted" value={p.questsSubmitted} />
@@ -88,6 +88,8 @@ export default async function ProfilePage({ params }: PageProps<"/guild/[id]">) 
           value={p.rated ? `${Math.round((p.helpful / p.rated) * 100)}%` : "None yet"}
           unit={p.rated ? `of ${p.rated} rated` : undefined}
         />
+        <Stat label="Endorsed comments" value={gm.endorsed} />
+        <Stat label="Commendations" value={gm.commendations} />
       </dl>
 
       <section aria-labelledby="badges">
@@ -96,7 +98,7 @@ export default async function ProfilePage({ params }: PageProps<"/guild/[id]">) 
           {BADGE_ORDER.map((code) => {
             const at = earned.get(code);
             return (
-              <li key={code} className={`flex flex-col items-center gap-2 rounded-xl border-2 p-4 text-center ${at ? "border-gold border-b-4 border-b-gold-deep bg-gold-soft" : "border-dashed border-line text-muted"}`}>
+              <li key={code} className={`flex flex-col items-center gap-2 rounded-xl border p-4 text-center ${at ? "border-gold bg-gold-soft" : "border-dashed border-line text-muted"}`}>
                 <BadgeIcon code={code} earned={!!at} />
                 <p className="font-bold leading-tight">{BADGES[code].label}</p>
                 <p className="text-sm">{at ? `Earned ${ago(at)}` : BADGES[code].how}</p>
@@ -114,7 +116,7 @@ export default async function ProfilePage({ params }: PageProps<"/guild/[id]">) 
             const n = tstats?.[t.code] ?? 0;
             const got = n >= t.need;
             return (
-              <li key={t.code} className={`rounded-xl border-2 p-3 ${got ? "border-epic border-b-4 bg-epic-soft" : "border-dashed border-line text-muted"}`}>
+              <li key={t.code} className={`rounded-xl border p-3 ${got ? "border-epic bg-epic-soft" : "border-dashed border-line text-muted"}`}>
                 <p className={`font-display font-bold leading-tight ${got ? "glint text-epic" : ""}`}>{t.label}</p>
                 <p className="text-sm">{t.how}</p>
                 <p className="font-pixel mt-1 text-base">{Math.min(n, t.need)}/{t.need}</p>
