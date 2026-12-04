@@ -1,12 +1,14 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/db";
 import { auditLogs, bossHits, challengeEntries, challenges } from "@/db/schema";
+import { audit } from "@/lib/audit";
 import { requireUser } from "@/modules/auth/session";
+import { notify } from "@/modules/notifications/service";
 import { awardXp } from "@/modules/progression/service";
 import { checkReview, readPayload, type ReviewFormState } from "@/modules/reviews/rubric";
 import { bossState, defeatBoss, getChallenge, isActive } from "./service";
@@ -165,4 +167,38 @@ export async function strikeBoss(id: string, _: StrikeState, form: FormData): Pr
   if ("error" in outcome) return { error: outcome.error };
   revalidatePath("/", "layout");
   redirect(`/challenges/${id}?strike=${outcome.redirect}`);
+}
+
+export type RevokeState = { error?: string; done?: boolean };
+
+const REVOKE_REASON_MIN = 10;
+
+//The Guild Master takes back a hit whose explanation doesn't hold up. The bug goes back into play
+//(the boss heals 1 HP) and the strike stays on record as a miss, so a guess still costs a miss.
+//Only while the battle is running: once a boss is defeated its loot is already paid.
+export async function revokeBossHit(id: string, bug: number, _: RevokeState, form: FormData): Promise<RevokeState> {
+  const user = await requireUser({ role: "FACULTY" });
+  const reason = String(form.get("reason") ?? "").trim().slice(0, 300);
+  if (reason.length < REVOKE_REASON_MIN) return { error: `Say why (at least ${REVOKE_REASON_MIN} characters), so the student knows what was missing.` };
+
+  const result = await db.transaction(async (tx): Promise<RevokeState> => {
+    const [ch] = await tx.select().from(challenges).where(eq(challenges.id, id)).for("update").limit(1);
+    if (!ch || ch.kind !== "BOSS" || !ch.bugs) return { error: "This boss does not exist." };
+    if (!isActive(ch)) return { error: "This battle is over, so its hits are final." };
+    const st = await bossState(ch, null, tx);
+    if (st.defeated) return { error: "This boss is already defeated and its loot is paid, so its hits are final." };
+    const [hit] = await tx
+      .update(bossHits)
+      .set({ bug: null })
+      .where(and(eq(bossHits.challengeId, id), eq(bossHits.bug, bug)))
+      .returning({ userId: bossHits.userId, line: bossHits.line });
+    if (!hit) return { error: "That bug isn't found yet, or another Guild Master already revoked the hit." };
+    await notify(tx, hit.userId, `The Guild Master revoked your hit on line ${hit.line} of ${ch.title}, so the bug is back in play: ${reason}`);
+    await audit(tx, user.id, "BOSS_HIT_REVOKED", `challenge:${id} bug:${bug} line:${hit.line} user:${hit.userId}`);
+    return { done: true };
+  });
+  revalidatePath(`/faculty/challenges/${id}`);
+  revalidatePath(`/challenges/${id}`);
+  revalidatePath("/challenges");
+  return result;
 }

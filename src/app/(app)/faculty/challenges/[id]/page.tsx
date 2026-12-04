@@ -8,6 +8,7 @@ import { requireUser } from "@/modules/auth/session";
 import { bossState, challengeViews, metricByUser } from "@/modules/challenges/service";
 import { BossHp, BossSprite } from "@/components/boss";
 import { AutoRefresh } from "@/components/auto-refresh";
+import { RevokeHit } from "@/components/revoke-hit";
 import { bossHits } from "@/db/schema";
 import { endChallenge } from "@/modules/challenges/actions";
 import { KIND_LABEL, METRICS } from "@/modules/challenges/templates";
@@ -113,6 +114,7 @@ export default async function FacultyChallenge({ params, searchParams }: PagePro
                     <li key={i} className={`min-w-0 border-l-4 pl-3 ${f ? "border-gold" : "border-line"}`}>
                       <p className="text-sm font-bold">Line {b.lines.join(", ")}: {b.label}</p>
                       <p className="text-sm text-muted">{f ? `Found by ${f.name}: “${f.body}”` : "Not found yet"}</p>
+                      {f && c.state === "active" && !boss.defeated && <RevokeHit challengeId={c.id} bug={i} name={f.name} />}
                     </li>
                   );
                 })}

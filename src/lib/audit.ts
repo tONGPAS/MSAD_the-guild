@@ -23,7 +23,8 @@ export type AuditAction =
   | "REASSIGN"
   | "SEAL"
   | "COMMENDATION"
-  | "BOSS_DEFEATED";
+  | "BOSS_DEFEATED"
+  | "BOSS_HIT_REVOKED";
 
 export async function audit(db: DB, userId: string | null, action: AuditAction, target?: string) {
   await db.insert(auditLogs).values({ userId, action, target });
